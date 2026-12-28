@@ -14,11 +14,19 @@ import saavn.utils.Extras
 import saavn.utils.ParsingJson
 
 fun EchoScope<StandardFeedItem>.jioSaavnRadio() {
+    val autoRadio by settings.switch(
+        key = "auto_radio",
+        title = "Auto-Radio",
+        default = true,
+        summary = "Auto-add similar tracks when the queue ends",
+    )
     val radioParser = RadioParser(TrackParser())
     val radioApi = RadioApi(http, log)
 
     radio {
         from { item, _ ->
+            if (!autoRadio.value || item !is Track) return@from disabledRadio(item)
+
             if (item !is Track) return@from disabledRadio(item)
 
             val stationId = runCatching {
