@@ -5,6 +5,7 @@ import dev.brahmkshatriya.echo.dsl.extension
 import saavn.dsl.jioSaavnSearch
 import saavn.dsl.jioSaavnTracks
 import saavn.dsl.jioSaavnAlbums
+import saavn.dsl.jioSaavnRadio
 import saavn.utils.AlbumCache
 import saavn.utils.TrackCache
 
@@ -15,4 +16,5 @@ val jiosaavn = extension {
     jioSaavnSearch()
     jioSaavnTracks(trackCache, albumCache)
     jioSaavnAlbums(albumCache)
+    jioSaavnRadio()
 }
