@@ -5,6 +5,7 @@ import saavn.utils.convertImageUrl
 import saavn.utils.ParsingJson
 import dev.brahmkshatriya.echo.models.Artist
 import dev.brahmkshatriya.echo.models.toImageSource
+import dev.brahmkshatriya.echo.models.ItemAction
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -72,6 +73,7 @@ open class BaseParser {
                 .takeIf { it.isNotBlank() }?.toImageSource(),
             subtitle = obj.str("subtitle") ?: obj.str("role"),
             extras = mapOf(Extras.PERMA_URL to permaUrl),
+            actions = setOf(ItemAction.Share)
         )
     }
 

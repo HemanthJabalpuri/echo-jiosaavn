@@ -6,6 +6,7 @@ import saavn.utils.parseDateToPartial
 import dev.brahmkshatriya.echo.models.Album
 import dev.brahmkshatriya.echo.models.Track
 import dev.brahmkshatriya.echo.models.toImageSource
+import dev.brahmkshatriya.echo.models.ItemAction
 import kotlinx.serialization.json.JsonObject
 
 class AlbumParser(
@@ -37,6 +38,7 @@ class AlbumParser(
                 "year" to (obj.str("year") ?: ""),
                 "language" to (obj.str("language") ?: ""),
             ),
+            actions = setOf(ItemAction.Share)
         )
     }
 

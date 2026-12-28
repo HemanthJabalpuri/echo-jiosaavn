@@ -8,6 +8,7 @@ import dev.brahmkshatriya.echo.models.Album
 import dev.brahmkshatriya.echo.models.Streamable
 import dev.brahmkshatriya.echo.models.Track
 import dev.brahmkshatriya.echo.models.toImageSource
+import dev.brahmkshatriya.echo.models.ItemAction
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 
@@ -78,6 +79,7 @@ class TrackParser : BaseParser() {
                 "language" to (obj.str("language") ?: ""),
             ),
             streamables = streamables,
+            actions = setOf(ItemAction.Share)
         )
     }
 
