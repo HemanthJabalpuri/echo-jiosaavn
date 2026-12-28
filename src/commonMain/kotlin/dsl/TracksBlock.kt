@@ -7,6 +7,8 @@ import saavn.api.TrackApi
 import saavn.parser.AlbumParser
 import saavn.parser.RadioParser
 import saavn.parser.TrackParser
+import saavn.utils.AlbumCache
+import saavn.utils.TrackCache
 import saavn.utils.Extras
 import saavn.utils.decryptMediaUrl
 import saavn.utils.getToken
@@ -15,17 +17,23 @@ import dev.brahmkshatriya.echo.models.StandardFeedItem
 import dev.brahmkshatriya.echo.models.toFeedPage
 import dev.brahmkshatriya.echo.models.toStreamMedia
 
-fun EchoScope<StandardFeedItem>.jioSaavnTracks() {
+fun EchoScope<StandardFeedItem>.jioSaavnTracks(
+    trackCache: TrackCache,
+    albumCache: AlbumCache
+) {
     val parser = TrackParser()
-    val api = TrackApi(http)
+    val api = TrackApi(http, log)
     val albumParser = AlbumParser(parser)
-    val albumApi = AlbumApi(http)
+    val albumApi = AlbumApi(http, log)
     val radioParser = RadioParser(parser)
-    val radioApi = RadioApi(http)
+    val radioApi = RadioApi(http, log)
 
     tracks {
+
         load { partial ->
-            val response = api.getDetails(partial.id)
+            val token = partial.id
+            val response = trackCache.get(token)
+                ?: api.getDetails(token).also { trackCache.put(token, it) }
             parser.parseSongDetails(response).firstOrNull() ?: partial
         }
 
@@ -75,7 +83,8 @@ fun EchoScope<StandardFeedItem>.jioSaavnTracks() {
                 val album = track.album
                 if (album != null) {
                     runCatching {
-                        val response = albumApi.getDetails(album.getToken())
+                        val token = album.getToken()
+                        val response = albumCache.get(token) ?: albumApi.getDetails(token).also { albumCache.put(token, it) }
                         val otherTracks = albumParser.parseAlbumTracks(response)
                             .filter { it.id != track.id }
                         if (otherTracks.isNotEmpty()) {

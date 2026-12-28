@@ -1,9 +1,13 @@
 package saavn.api
 
+import dev.brahmkshatriya.echo.dsl.EchoLogger
 import io.ktor.client.HttpClient
 import kotlinx.serialization.json.JsonObject
 
-class RadioApi(http: HttpClient) : BaseApi(http) {
+class RadioApi(
+    http: HttpClient,
+    log: EchoLogger
+) : BaseApi(http, log) {
 
     override val defaultCtx: String = Ctx.ANDROID
 

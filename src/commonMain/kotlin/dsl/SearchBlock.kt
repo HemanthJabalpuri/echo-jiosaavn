@@ -10,7 +10,7 @@ private const val PAGE_SIZE = 20
 
 fun EchoScope<StandardFeedItem>.jioSaavnSearch() {
     val trackParser = TrackParser()
-    val trackApi = TrackApi(http)
+    val trackApi = TrackApi(http, log)
     search {
         feed { query ->
             page { _, cursor ->

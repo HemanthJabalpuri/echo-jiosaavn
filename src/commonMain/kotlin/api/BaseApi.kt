@@ -1,5 +1,6 @@
 package saavn.api
 
+import dev.brahmkshatriya.echo.dsl.EchoLogger
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
@@ -18,7 +19,8 @@ object Ctx {
 }
 
 open class BaseApi(
-    protected val http: HttpClient
+    protected val http: HttpClient,
+    protected val log: EchoLogger
 ) {
 
     protected val json = ParsingJson
@@ -32,6 +34,7 @@ open class BaseApi(
         apiVersion: String? = defaultApiVersion,
         ctx: String? = defaultCtx,
     ): JsonObject {
+        log.info("JioSaavn: $call $params")
         val response = http.get(BASE_URL) {
             parameter("__call", call)
             parameter("_format", "json")

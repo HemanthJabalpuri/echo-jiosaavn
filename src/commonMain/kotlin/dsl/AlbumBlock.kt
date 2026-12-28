@@ -5,6 +5,7 @@ import saavn.api.AlbumApi
 import saavn.parser.AlbumParser
 import saavn.parser.BaseParser
 import saavn.parser.TrackParser
+import saavn.utils.AlbumCache
 import saavn.utils.Extras
 import saavn.utils.getToken
 import dev.brahmkshatriya.echo.models.Album
@@ -12,23 +13,29 @@ import dev.brahmkshatriya.echo.models.StandardFeedItem
 import dev.brahmkshatriya.echo.models.toFeedPage
 import kotlinx.serialization.json.JsonObject
 
-fun EchoScope<StandardFeedItem>.jioSaavnAlbums() {
+fun EchoScope<StandardFeedItem>.jioSaavnAlbums(cache: AlbumCache) {
     val trackParser = TrackParser()
     val albumParser = AlbumParser(trackParser)
-    val api = AlbumApi(http)
+    val api = AlbumApi(http, log)
+
+    suspend fun details(album: Album): JsonObject {
+        val token = album.getToken()
+        log.info("JioSaavn: albumCache lookup token=$token hit=${cache.get(token) != null}")
+        return cache.get(token) ?: api.getDetails(token).also { cache.put(token, it) }
+    }
 
     albums {
         load { partial ->
-            val response = api.getDetails(partial.getToken())
+            val response = details(partial)
             albumParser.parseAlbumDetails(response) ?: partial
         }
         tracks { album, _ ->
-            val response = api.getDetails(album.getToken())
+            val response = details(album)
             albumParser.parseAlbumTracks(response).toFeedPage()
         }
         feed { album ->
             page { _, _ ->
-                val response = api.getDetails(album.getToken())
+                val response = details(album)
                 val shelves = mutableListOf<StandardFeedItem>()
 
                 val allArtists = albumParser.parseAllArtistsFromExtras(album.extras[Extras.ARTIST_MAP])
