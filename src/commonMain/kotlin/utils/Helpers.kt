@@ -1,4 +1,4 @@
-package dev.brahmkshatriya.echo.extension.utils
+package saavn.utils
 
 import dev.brahmkshatriya.echo.models.PartialDate
 import dev.brahmkshatriya.echo.models.MediaItem

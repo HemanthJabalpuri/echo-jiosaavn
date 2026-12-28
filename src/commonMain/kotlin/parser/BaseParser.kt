@@ -1,7 +1,8 @@
-package dev.brahmkshatriya.echo.extension.parser
+package saavn.parser
 
-import dev.brahmkshatriya.echo.extension.utils.Extras
-import dev.brahmkshatriya.echo.extension.utils.convertImageUrl
+import saavn.utils.Extras
+import saavn.utils.convertImageUrl
+import saavn.utils.ParsingJson
 import dev.brahmkshatriya.echo.models.Artist
 import dev.brahmkshatriya.echo.models.toImageSource
 import kotlinx.serialization.json.Json
@@ -14,11 +15,7 @@ import kotlinx.serialization.json.jsonObject
 
 open class BaseParser {
 
-    val json = Json {
-        ignoreUnknownKeys = true
-        isLenient = true
-        coerceInputValues = true
-    }
+    val json = ParsingJson
 
     // ---- JSON access helpers -------------------------------------------
 
@@ -104,7 +101,7 @@ open class BaseParser {
     }
 
     /** All artists: primary + featured + artists, deduped with merged roles. */
-    protected fun parseAllArtists(artistMap: JsonObject?): List<Artist> {
+    fun parseAllArtists(artistMap: JsonObject?): List<Artist> {
         if (artistMap == null) return emptyList()
         val primary = artistMap.arr("primary_artists")?.objects() ?: emptyList()
         val featured = artistMap.arr("featured_artists")?.objects() ?: emptyList()

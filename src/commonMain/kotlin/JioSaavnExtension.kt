@@ -1,10 +1,10 @@
-package dev.brahmkshatriya.echo.extension
+package saavn
 
 import dev.brahmkshatriya.echo.Extension
 import dev.brahmkshatriya.echo.dsl.extension
-import dev.brahmkshatriya.echo.extension.dsl.jioSaavnSearch
-import dev.brahmkshatriya.echo.extension.dsl.jioSaavnTracks
-import dev.brahmkshatriya.echo.extension.dsl.jioSaavnAlbums
+import saavn.dsl.jioSaavnSearch
+import saavn.dsl.jioSaavnTracks
+import saavn.dsl.jioSaavnAlbums
 
 @Extension("jiosaavn")
 val jiosaavn = extension {

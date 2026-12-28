@@ -1,8 +1,8 @@
-package dev.brahmkshatriya.echo.extension.dsl
+package saavn.dsl
 
 import dev.brahmkshatriya.echo.dsl.EchoScope
-import dev.brahmkshatriya.echo.extension.api.TrackApi
-import dev.brahmkshatriya.echo.extension.parser.TrackParser
+import saavn.api.TrackApi
+import saavn.parser.TrackParser
 import dev.brahmkshatriya.echo.models.StandardFeedItem
 import dev.brahmkshatriya.echo.models.toFeedPage
 
@@ -10,7 +10,7 @@ private const val PAGE_SIZE = 20
 
 fun EchoScope<StandardFeedItem>.jioSaavnSearch() {
     val trackParser = TrackParser()
-    val trackApi = TrackApi(http, trackParser.json)
+    val trackApi = TrackApi(http)
     search {
         feed { query ->
             page { _, cursor ->

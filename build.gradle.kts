@@ -4,11 +4,11 @@ plugins {
 
 echoExtensionRepo {
     packageId = "dev.brahmkshatriya.echo.extension.jiosaavn"
-    version = "0.0.1"
-    versionCode = 1
+    version = "0.0.2"
+    versionCode = 2
     minEchoVersion = "0.1.0"
-    author("TAbhishekkumar6", "https://github.com/TAbhishekkumar6")
-    repoUrl = "https://github.com/Abhishek890/Echo-Saavn-Extension"
+    author("Hemanth")
+    repoUrl = "https://github.com/HemanthJabalpuri/echo-jiosaavn"
     license = "GPL-3.0"
 
     // sharedPermissions {

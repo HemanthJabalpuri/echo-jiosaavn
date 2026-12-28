@@ -1,12 +1,12 @@
-package dev.brahmkshatriya.echo.extension.dsl
+package saavn.dsl
 
 import dev.brahmkshatriya.echo.dsl.EchoScope
-import dev.brahmkshatriya.echo.extension.api.AlbumApi
-import dev.brahmkshatriya.echo.extension.parser.AlbumParser
-import dev.brahmkshatriya.echo.extension.parser.BaseParser
-import dev.brahmkshatriya.echo.extension.parser.TrackParser
-import dev.brahmkshatriya.echo.extension.utils.Extras
-import dev.brahmkshatriya.echo.extension.utils.getToken
+import saavn.api.AlbumApi
+import saavn.parser.AlbumParser
+import saavn.parser.BaseParser
+import saavn.parser.TrackParser
+import saavn.utils.Extras
+import saavn.utils.getToken
 import dev.brahmkshatriya.echo.models.Album
 import dev.brahmkshatriya.echo.models.StandardFeedItem
 import dev.brahmkshatriya.echo.models.toFeedPage
@@ -15,7 +15,7 @@ import kotlinx.serialization.json.JsonObject
 fun EchoScope<StandardFeedItem>.jioSaavnAlbums() {
     val trackParser = TrackParser()
     val albumParser = AlbumParser(trackParser)
-    val api = AlbumApi(http, albumParser.json)
+    val api = AlbumApi(http)
 
     albums {
         load { partial ->

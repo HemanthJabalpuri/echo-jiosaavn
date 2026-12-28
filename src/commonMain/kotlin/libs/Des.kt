@@ -1,4 +1,4 @@
-package dev.brahmkshatriya.echo.extension.libs
+package saavn.libs
 
 // Ported from Paul Tero's DES implementation (ECB mode, decryption only).
 

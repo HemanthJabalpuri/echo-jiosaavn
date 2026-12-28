@@ -1,15 +1,16 @@
-package dev.brahmkshatriya.echo.extension.api
+package saavn.api
 
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.statement.bodyAsText
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
+
+import saavn.utils.ParsingJson
 
 object Ctx {
     const val WEB = "web6dot0"
@@ -17,9 +18,11 @@ object Ctx {
 }
 
 open class BaseApi(
-    protected val http: HttpClient,
-    private val json: Json,
+    protected val http: HttpClient
 ) {
+
+    protected val json = ParsingJson
+
     protected open val defaultCtx: String = Ctx.WEB
     protected open val defaultApiVersion: String? = "4"
 

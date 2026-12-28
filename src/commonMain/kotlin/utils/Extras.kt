@@ -1,4 +1,4 @@
-package dev.brahmkshatriya.echo.extension.utils
+package saavn.utils
 
 object Extras {
     const val PERMA_URL = "perma_url"

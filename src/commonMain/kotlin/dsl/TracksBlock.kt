@@ -1,27 +1,27 @@
-package dev.brahmkshatriya.echo.extension.dsl
+package saavn.dsl
 
 import dev.brahmkshatriya.echo.dsl.EchoScope
-import dev.brahmkshatriya.echo.extension.api.AlbumApi
-import dev.brahmkshatriya.echo.extension.api.RadioApi
-import dev.brahmkshatriya.echo.extension.api.TrackApi
-import dev.brahmkshatriya.echo.extension.parser.AlbumParser
-import dev.brahmkshatriya.echo.extension.parser.RadioParser
-import dev.brahmkshatriya.echo.extension.parser.TrackParser
-import dev.brahmkshatriya.echo.extension.utils.Extras
-import dev.brahmkshatriya.echo.extension.utils.decryptMediaUrl
-import dev.brahmkshatriya.echo.extension.utils.getToken
-import dev.brahmkshatriya.echo.extension.utils.qualityUrl
+import saavn.api.AlbumApi
+import saavn.api.RadioApi
+import saavn.api.TrackApi
+import saavn.parser.AlbumParser
+import saavn.parser.RadioParser
+import saavn.parser.TrackParser
+import saavn.utils.Extras
+import saavn.utils.decryptMediaUrl
+import saavn.utils.getToken
+import saavn.utils.qualityUrl
 import dev.brahmkshatriya.echo.models.StandardFeedItem
 import dev.brahmkshatriya.echo.models.toFeedPage
 import dev.brahmkshatriya.echo.models.toStreamMedia
 
 fun EchoScope<StandardFeedItem>.jioSaavnTracks() {
     val parser = TrackParser()
-    val api = TrackApi(http, parser.json)
+    val api = TrackApi(http)
     val albumParser = AlbumParser(parser)
-    val albumApi = AlbumApi(http, albumParser.json)
+    val albumApi = AlbumApi(http)
     val radioParser = RadioParser(parser)
-    val radioApi = RadioApi(http, radioParser.json)
+    val radioApi = RadioApi(http)
 
     tracks {
         load { partial ->

@@ -1,4 +1,4 @@
-package dev.brahmkshatriya.echo.extension.parser
+package saavn.parser
 
 import dev.brahmkshatriya.echo.models.Track
 import kotlinx.serialization.json.JsonObject

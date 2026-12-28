@@ -1,9 +1,9 @@
-package dev.brahmkshatriya.echo.extension.parser
+package saavn.parser
 
-import dev.brahmkshatriya.echo.extension.utils.Extras
-import dev.brahmkshatriya.echo.extension.utils.convertImageUrl
-import dev.brahmkshatriya.echo.extension.utils.parseDateToPartial
-import dev.brahmkshatriya.echo.extension.utils.parseDurationMs
+import saavn.utils.Extras
+import saavn.utils.convertImageUrl
+import saavn.utils.parseDateToPartial
+import saavn.utils.parseDurationMs
 import dev.brahmkshatriya.echo.models.Album
 import dev.brahmkshatriya.echo.models.Streamable
 import dev.brahmkshatriya.echo.models.Track

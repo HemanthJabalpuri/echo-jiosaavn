@@ -1,7 +1,7 @@
-package dev.brahmkshatriya.echo.extension.utils
+package saavn.utils
 
-import dev.brahmkshatriya.echo.extension.libs.decodeBase64
-import dev.brahmkshatriya.echo.extension.libs.desDecrypt
+import saavn.libs.decodeBase64
+import saavn.libs.desDecrypt
 
 // Keys pre-computed from "38346591" — JioSaavn's fixed DES key.
 private val KEYS = intArrayOf(

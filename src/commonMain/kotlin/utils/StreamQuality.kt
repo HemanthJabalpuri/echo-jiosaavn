@@ -1,4 +1,4 @@
-package dev.brahmkshatriya.echo.extension.utils
+package saavn.utils
 
 /**
  * JioSaavn's decrypted media URL always points at the 96kbps file (`…_96.mp4`).

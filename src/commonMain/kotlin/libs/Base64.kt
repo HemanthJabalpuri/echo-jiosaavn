@@ -1,4 +1,4 @@
-package dev.brahmkshatriya.echo.extension.libs
+package saavn.libs
 
 private const val B64_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 

@@ -1,13 +1,9 @@
-package dev.brahmkshatriya.echo.extension.api
+package saavn.api
 
 import io.ktor.client.HttpClient
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 
-class TrackApi(
-    http: HttpClient,
-    json: Json,
-) : BaseApi(http, json) {
+class TrackApi(http: HttpClient) : BaseApi(http) {
 
     suspend fun search(
         query: String,

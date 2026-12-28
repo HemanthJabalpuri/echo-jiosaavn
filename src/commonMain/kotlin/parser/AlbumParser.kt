@@ -1,8 +1,8 @@
-package dev.brahmkshatriya.echo.extension.parser
+package saavn.parser
 
-import dev.brahmkshatriya.echo.extension.utils.Extras
-import dev.brahmkshatriya.echo.extension.utils.convertImageUrl
-import dev.brahmkshatriya.echo.extension.utils.parseDateToPartial
+import saavn.utils.Extras
+import saavn.utils.convertImageUrl
+import saavn.utils.parseDateToPartial
 import dev.brahmkshatriya.echo.models.Album
 import dev.brahmkshatriya.echo.models.Track
 import dev.brahmkshatriya.echo.models.toImageSource
@@ -20,14 +20,14 @@ class AlbumParser(
         val artists = parsePrimaryArtists(artistMap)
 
         val image = obj.str("image") ?: ""
-        val songCount = moreInfo?.str("song_count") ?: "0"
+        val songCount = moreInfo?.str("song_count")?.toLongOrNull()
 
         return Album(
             id = id,
             title = decodeHtml(obj.str("title") ?: ""),
             cover = convertImageUrl(image).takeIf { it.isNotBlank() }?.toImageSource(),
             artists = artists,
-            trackCount = songCount.toLongOrNull(),
+            trackCount = songCount?.takeIf { it > 0 },
             releaseDate = parseDateToPartial(obj.str("year")),
             isExplicit = obj.str("explicit_content") == "1",
             subtitle = decodeHtml(obj.str("subtitle") ?: ""),
