@@ -19,7 +19,7 @@ echoExtensionRepo {
     extension("jiosaavn") {
         name = "JioSaavn"
         description = "Saavn Music Extension for Echo."
-        // icon = "icon.png" // optional: place in assets/icon.png
+        icon = "icon.png" // optional: place in assets/icon.png
         tags("music")
         // adultContent("no") // "no" (default), "maybe", or "yes"
 
