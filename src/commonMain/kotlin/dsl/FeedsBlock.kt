@@ -3,21 +3,17 @@ package saavn.dsl
 import dev.brahmkshatriya.echo.dsl.EchoScope
 import dev.brahmkshatriya.echo.models.StandardFeedItem
 import dev.brahmkshatriya.echo.models.toFeedPage
+import saavn.JioSaavnApi
+import saavn.JioSaavnParser
 import saavn.api.ArtistApi
-import saavn.parser.AlbumParser
-import saavn.parser.ArtistParser
-import saavn.parser.PlaylistParser
-import saavn.parser.TrackParser
 
 private const val ARTIST_SONGS_PREFIX = "artist_songs:"
 private const val ARTIST_ALBUMS_PREFIX = "artist_albums:"
 
-fun EchoScope<StandardFeedItem>.jioSaavnFeeds() {
-    val trackParser = TrackParser()
-    val albumParser = AlbumParser(trackParser)
-    val playlistParser = PlaylistParser(trackParser)
-    val artistParser = ArtistParser(trackParser, albumParser, playlistParser)
-    val artistApi = ArtistApi(http, log)
+fun EchoScope<StandardFeedItem>.jioSaavnFeeds(
+    api: JioSaavnApi,
+    parser: JioSaavnParser,
+) {
 
     feeds {
         feed { ref ->
@@ -39,12 +35,12 @@ fun EchoScope<StandardFeedItem>.jioSaavnFeeds() {
                     }
 
                     val items: List<StandardFeedItem> = if (isSongs) {
-                        artistParser.parseArtistMoreSongs(
-                            artistApi.getMoreSongs(artistId, page, category)
+                        parser.artist.parseArtistMoreSongs(
+                            api.artist.getMoreSongs(artistId, page, category)
                         ).map { StandardFeedItem.Media(it) }
                     } else {
-                        artistParser.parseArtistMoreAlbums(
-                            artistApi.getMoreAlbums(artistId, page, category)
+                        parser.artist.parseArtistMoreAlbums(
+                            api.artist.getMoreAlbums(artistId, page, category)
                         ).map { StandardFeedItem.Media(it) }
                     }
 

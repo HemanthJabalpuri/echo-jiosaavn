@@ -1,12 +1,8 @@
 package saavn.dsl
 
 import dev.brahmkshatriya.echo.dsl.EchoScope
-import saavn.api.AlbumApi
-import saavn.api.RadioApi
-import saavn.api.TrackApi
-import saavn.parser.AlbumParser
-import saavn.parser.RadioParser
-import saavn.parser.TrackParser
+import saavn.JioSaavnApi
+import saavn.JioSaavnParser
 import saavn.utils.AlbumCache
 import saavn.utils.TrackCache
 import saavn.utils.Extras
@@ -18,23 +14,19 @@ import dev.brahmkshatriya.echo.models.toFeedPage
 import dev.brahmkshatriya.echo.models.toStreamMedia
 
 fun EchoScope<StandardFeedItem>.jioSaavnTracks(
+    api: JioSaavnApi,
+    parser: JioSaavnParser,
+    albumCache: AlbumCache,
     trackCache: TrackCache,
-    albumCache: AlbumCache
 ) {
-    val parser = TrackParser()
-    val api = TrackApi(http, log)
-    val albumParser = AlbumParser(parser)
-    val albumApi = AlbumApi(http, log)
-    val radioParser = RadioParser(parser)
-    val radioApi = RadioApi(http, log)
 
     tracks {
 
         load { partial ->
-            val token = partial.id
+            val token = partial.getToken()
             val response = trackCache.get(token)
-                ?: api.getDetails(token).also { trackCache.put(token, it) }
-            parser.parseSongDetails(response).firstOrNull() ?: partial
+                ?: api.track.getDetails(token).also { trackCache.put(token, it) }
+            parser.track.parseSongDetails(response).firstOrNull() ?: partial
         }
 
         stream { _, streamable ->
@@ -49,7 +41,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnTracks(
                 val shelves = mutableListOf<StandardFeedItem>()
 
                 // ---- Other Artists ----
-                val otherArtists = parser.parseOtherArtistsFromExtras(
+                val otherArtists = parser.track.parseOtherArtistsFromExtras(
                     track.extras[Extras.ARTIST_MAP]
                 )
                 if (otherArtists.isNotEmpty()) {
@@ -63,10 +55,10 @@ fun EchoScope<StandardFeedItem>.jioSaavnTracks(
 
                 // ---- Similar Tracks (radio) ----
                 runCatching {
-                    val stationId = radioApi.createSongStation(track.id).let(radioParser::parseStationId)
+                    val stationId = api.radio.createSongStation(track.id).let(parser.radio::parseStationId)
                     if (stationId != null) {
-                        val resp = radioApi.getSongSuggestions(stationId, limit = 20)
-                        val songs = radioParser.parseSongSuggestions(resp)
+                        val resp = api.radio.getSongSuggestions(stationId, limit = 20)
+                        val songs = parser.radio.parseSongSuggestions(resp)
                             .filter { it.id != track.id }
                         if (songs.isNotEmpty()) {
                             shelves += StandardFeedItem.TrackList(
@@ -84,8 +76,8 @@ fun EchoScope<StandardFeedItem>.jioSaavnTracks(
                 if (album != null) {
                     runCatching {
                         val token = album.getToken()
-                        val response = albumCache.get(token) ?: albumApi.getDetails(token).also { albumCache.put(token, it) }
-                        val otherTracks = albumParser.parseAlbumTracks(response)
+                        val response = albumCache.get(token) ?: api.album.getDetails(token).also { albumCache.put(token, it) }
+                        val otherTracks = parser.album.parseAlbumTracks(response)
                             .filter { it.id != track.id }
                         if (otherTracks.isNotEmpty()) {
                             shelves += StandardFeedItem.TrackList(

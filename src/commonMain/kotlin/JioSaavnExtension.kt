@@ -16,15 +16,18 @@ import saavn.utils.PlaylistCache
 
 @Extension("jiosaavn")
 val jiosaavn = extension {
+    val api = JioSaavnApi(http, log)
+    val parser = JioSaavnParser()
     val trackCache = TrackCache()
     val albumCache = AlbumCache()
     val playlistCache = PlaylistCache()
-    jioSaavnSearch()
-    jioSaavnTracks(trackCache, albumCache)
-    jioSaavnAlbums(albumCache)
-    jioSaavnRadio()
+
+    jioSaavnSearch(api, parser)
+    jioSaavnTracks(api, parser, albumCache, trackCache)
+    jioSaavnAlbums(api, parser, albumCache)
+    jioSaavnRadio(api, parser)
     jioSaavnActions()
-    jioSaavnPlaylists(playlistCache)
-    jioSaavnArtists()
-    jioSaavnFeeds()
+    jioSaavnPlaylists(api, parser, playlistCache)
+    jioSaavnArtists(api, parser)
+    jioSaavnFeeds(api, parser)
 }

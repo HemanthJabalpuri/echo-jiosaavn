@@ -7,21 +7,21 @@ import dev.brahmkshatriya.echo.models.StandardFeedItem
 import dev.brahmkshatriya.echo.models.Track
 import dev.brahmkshatriya.echo.models.radio
 import dev.brahmkshatriya.echo.models.toFeedPage
-import saavn.api.RadioApi
-import saavn.parser.RadioParser
-import saavn.parser.TrackParser
+import saavn.JioSaavnApi
+import saavn.JioSaavnParser
 import saavn.utils.Extras
 import saavn.utils.ParsingJson
 
-fun EchoScope<StandardFeedItem>.jioSaavnRadio() {
+fun EchoScope<StandardFeedItem>.jioSaavnRadio(
+    api: JioSaavnApi,
+    parser: JioSaavnParser,
+) {
     val autoRadio by settings.switch(
         key = "auto_radio",
         title = "Auto-Radio",
         default = true,
         summary = "Auto-add similar tracks when the queue ends",
     )
-    val radioParser = RadioParser(TrackParser())
-    val radioApi = RadioApi(http, log)
 
     radio {
         from { item, _ ->
@@ -30,7 +30,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnRadio() {
             if (item !is Track) return@from disabledRadio(item)
 
             val stationId = runCatching {
-                radioParser.parseStationId(radioApi.createSongStation(item.id))
+                parser.radio.parseStationId(api.radio.createSongStation(item.id))
             }.getOrNull()
 
             radio("radio_${item.id}", "${item.title} Radio") {
@@ -44,8 +44,8 @@ fun EchoScope<StandardFeedItem>.jioSaavnRadio() {
             val stationId = station.extras[Extras.STATION_ID]
                 ?: return@tracks emptyList<Track>().toFeedPage()
             runCatching {
-                radioParser.parseSongSuggestions(
-                    radioApi.getSongSuggestions(stationId, limit = 20)
+                parser.radio.parseSongSuggestions(
+                    api.radio.getSongSuggestions(stationId, limit = 20)
                 )
             }.getOrElse { emptyList() }
                 .toFeedPage(nextCursor = "next")
