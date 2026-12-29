@@ -8,9 +8,11 @@ import kotlinx.coroutines.coroutineScope
 import saavn.api.AlbumApi
 import saavn.api.PlaylistApi
 import saavn.api.TrackApi
+import saavn.api.ArtistApi
 import saavn.parser.AlbumParser
 import saavn.parser.PlaylistParser
 import saavn.parser.TrackParser
+import saavn.parser.ArtistParser
 
 private const val ALL_LIMIT = 10
 private const val TAB_LIMIT = 20
@@ -19,9 +21,11 @@ fun EchoScope<StandardFeedItem>.jioSaavnSearch() {
     val trackParser = TrackParser()
     val albumParser = AlbumParser(trackParser)
     val playlistParser = PlaylistParser(trackParser)
+    val artistParser = ArtistParser(trackParser, albumParser, playlistParser)
     val trackApi = TrackApi(http, log)
     val albumApi = AlbumApi(http, log)
     val playlistApi = PlaylistApi(http, log)
+    val artistApi = ArtistApi(http, log)
 
     search {
         feed { query ->
@@ -29,6 +33,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnSearch() {
                 "all" to "All",
                 "songs" to "Songs",
                 "albums" to "Albums",
+                "artists" to "Artists",
                 "playlists" to "Playlists",
             )
             page { tab, cursor ->
@@ -60,9 +65,17 @@ fun EchoScope<StandardFeedItem>.jioSaavnSearch() {
                         playlists.map { StandardFeedItem.Media(it) }.toFeedPage(nextCursor = next)
                     }
 
+                    "artists" -> {
+                        val artists = artistParser.parseArtistSearchResults(
+                            artistApi.search(query, page, TAB_LIMIT)
+                        )
+                        val next = if (artists.size >= TAB_LIMIT) (page + 1).toString() else null
+                        artists.map { StandardFeedItem.Media(it) }.toFeedPage(nextCursor = next)
+                    }
+
                     else -> allSearch(
-                        query, trackApi, albumApi, playlistApi,
-                        trackParser, albumParser, playlistParser,
+                        query, trackApi, albumApi, playlistApi, artistApi,
+                        trackParser, albumParser, playlistParser, artistParser
                     )
                 }
             }
@@ -75,9 +88,11 @@ private suspend fun allSearch(
     trackApi: TrackApi,
     albumApi: AlbumApi,
     playlistApi: PlaylistApi,
+    artistApi: ArtistApi,
     trackParser: TrackParser,
     albumParser: AlbumParser,
     playlistParser: PlaylistParser,
+    artistParser: ArtistParser
 ): dev.brahmkshatriya.echo.models.FeedPage<StandardFeedItem> = coroutineScope {
     val songsDeferred = async {
         runCatching {
@@ -94,10 +109,16 @@ private suspend fun allSearch(
             playlistParser.parsePlaylistResults(playlistApi.search(query, 1, ALL_LIMIT))
         }.getOrElse { emptyList() }
     }
+    val artistsDeferred = async {
+        runCatching {
+            artistParser.parseArtistSearchResults(artistApi.search(query, 1, ALL_LIMIT))
+        }.getOrElse { emptyList() }
+    }
 
     val songs = songsDeferred.await()
     val albums = albumsDeferred.await()
     val playlists = playlistsDeferred.await()
+    val artists = artistsDeferred.await()
 
     val shelves = mutableListOf<StandardFeedItem>()
     if (songs.isNotEmpty()) {
@@ -121,5 +142,13 @@ private suspend fun allSearch(
             items = playlists,
         )
     }
+    if (artists.isNotEmpty()) {
+        shelves += StandardFeedItem.Section(
+            id = "search_artists",
+            title = "Artists",
+            items = artists,
+        )
+    }
+
     shelves.toFeedPage()
 }
