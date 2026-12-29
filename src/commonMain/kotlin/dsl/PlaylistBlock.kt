@@ -59,6 +59,22 @@ fun EchoScope<StandardFeedItem>.jioSaavnPlaylists(
                 }
 
                 runCatching {
+                    val language = parser.playlist.parseTrendingLanguage(details(playlist))
+                    if (!language.isNullOrBlank()) {
+                        val trending = parser.playlist.parsePlaylistResults(api.home.getTrending("playlist", language))
+                            .filter { it.id != playlist.id }
+                        if (trending.isNotEmpty()) {
+                            shelves += StandardFeedItem.Section(
+                                id = "trending_albums",
+                                title = "Trending Albums",
+                                subtitle = "${trending.size} albums",
+                                items = trending,
+                            )
+                        }
+                    }
+                }
+
+                runCatching {
                     val response = details(playlist)   // page-1 cache hit if load ran
                     val artists = parser.playlist.parsePlaylistArtists(response)
                     if (artists.isNotEmpty()) {

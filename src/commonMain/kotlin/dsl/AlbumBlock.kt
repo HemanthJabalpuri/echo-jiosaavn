@@ -60,6 +60,22 @@ fun EchoScope<StandardFeedItem>.jioSaavnAlbums(
                     }
                 }
 
+                runCatching {
+                    val language = parser.album.parseTrendingLanguage(response)
+                    if (!language.isNullOrBlank()) {
+                        val trending = parser.album.parseAlbumResults(api.home.getTrending("album", language))
+                            .filter { it.id != album.id }
+                        if (trending.isNotEmpty()) {
+                            shelves += StandardFeedItem.Section(
+                                id = "trending_albums",
+                                title = "Trending Albums",
+                                subtitle = "${trending.size} albums",
+                                items = trending,
+                            )
+                        }
+                    }
+                }
+
                 val year = album.extras["year"]
                 val language = album.extras["language"]
                 if (!year.isNullOrBlank() && !language.isNullOrBlank()) {

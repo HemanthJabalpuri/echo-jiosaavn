@@ -10,6 +10,7 @@ import saavn.dsl.jioSaavnActions
 import saavn.dsl.jioSaavnPlaylists
 import saavn.dsl.jioSaavnArtists
 import saavn.dsl.jioSaavnFeeds
+import saavn.dsl.jioSaavnHome
 import saavn.utils.AlbumCache
 import saavn.utils.TrackCache
 import saavn.utils.PlaylistCache
@@ -30,4 +31,5 @@ val jiosaavn = extension {
     jioSaavnPlaylists(api, parser, playlistCache)
     jioSaavnArtists(api, parser)
     jioSaavnFeeds(api, parser)
+    jioSaavnHome(api, parser)
 }

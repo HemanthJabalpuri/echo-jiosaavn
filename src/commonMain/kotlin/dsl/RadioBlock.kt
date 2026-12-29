@@ -27,8 +27,6 @@ fun EchoScope<StandardFeedItem>.jioSaavnRadio(
         from { item, _ ->
             if (!autoRadio.value || item !is Track) return@from disabledRadio(item)
 
-            if (item !is Track) return@from disabledRadio(item)
-
             val stationId = runCatching {
                 parser.radio.parseStationId(api.radio.createSongStation(item.id))
             }.getOrNull()

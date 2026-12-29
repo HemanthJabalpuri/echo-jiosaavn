@@ -4,6 +4,7 @@ import dev.brahmkshatriya.echo.dsl.EchoLogger
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -31,6 +32,7 @@ open class BaseApi(
     protected suspend fun executeRequest(
         call: String,
         params: Map<String, String> = emptyMap(),
+        headers: Map<String, String> = emptyMap(),
         apiVersion: String? = defaultApiVersion,
         ctx: String? = defaultCtx,
     ): JsonObject {
@@ -42,6 +44,7 @@ open class BaseApi(
             if (apiVersion != null) parameter("api_version", apiVersion)
             if (ctx != null) parameter("ctx", ctx)
             params.forEach { (k, v) -> parameter(k, v) }
+            headers.forEach { (k, v) -> header(k, v) }
         }
         if (response.status.value !in 200..299) {
             throw Exception("HTTP ${response.status.value}")

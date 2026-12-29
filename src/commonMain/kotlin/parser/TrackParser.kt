@@ -32,7 +32,7 @@ class TrackParser : BaseParser() {
                 id = it,
                 title = decodeHtml(albumTitle),
                 cover = cover,
-                label = moreInfo?.str("label"),
+                label = moreInfo.str("label"),
                 isExplicit = obj.str("explicit_content") == "1",
                 extras = mapOf(Extras.PERMA_URL to albumUrl),
             )
