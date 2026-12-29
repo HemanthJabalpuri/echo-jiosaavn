@@ -1,7 +1,7 @@
 package saavn.dsl
 
 import dev.brahmkshatriya.echo.dsl.EchoScope
-import dev.brahmkshatriya.echo.models.ChoiceOption
+import dev.brahmkshatriya.echo.dsl.SettingProperty
 import dev.brahmkshatriya.echo.models.FeedRef
 import dev.brahmkshatriya.echo.models.StandardFeedItem
 import dev.brahmkshatriya.echo.models.toFeedPage
@@ -10,17 +10,12 @@ import saavn.JioSaavnParser
 import saavn.parser.HomeSection
 import saavn.utils.LANGUAGES
 
+
 fun EchoScope<StandardFeedItem>.jioSaavnHome(
     api: JioSaavnApi,
     parser: JioSaavnParser,
+    defaultLanguages: SettingProperty<Set<String>>
 ) {
-    val defaultLanguages by settings.multiChoice(
-        key = "default_home_languages",
-        title = "Default Home Languages",
-        summary = "Languages for the Default tab",
-        options = LANGUAGES.map { ChoiceOption(it.lowercase(), it) },
-        default = setOf(LANGUAGES.first().lowercase()),
-    )
 
     val tabPairs = buildList {
         add("default" to "Default")

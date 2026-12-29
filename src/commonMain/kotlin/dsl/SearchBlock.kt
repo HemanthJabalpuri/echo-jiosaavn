@@ -1,6 +1,7 @@
 package saavn.dsl
 
 import dev.brahmkshatriya.echo.dsl.EchoScope
+import dev.brahmkshatriya.echo.dsl.SettingProperty
 import dev.brahmkshatriya.echo.models.StandardFeedItem
 import dev.brahmkshatriya.echo.models.toFeedPage
 import dev.brahmkshatriya.echo.models.MediaItem
@@ -17,13 +18,18 @@ private const val TAB_LIMIT = 20
 fun EchoScope<StandardFeedItem>.jioSaavnSearch(
     api: JioSaavnApi,
     parser: JioSaavnParser,
+    defaultLanguages: SettingProperty<Set<String>>
 ) {
 
     search {
 
         suggestions {
             load { query ->
-                if (query.isBlank()) return@load emptyList()
+                if (query.isBlank()) {
+                    val language = defaultLanguages.value.ifEmpty { setOf("hindi") }.joinToString(",")
+                    val top = runCatching { api.search.topSearches(language) }.getOrNull() ?: return@load emptyList()
+                    return@load parser.search.parseTopSearches(top).map { QuickSearchItem.Media(it) }
+                }
 
                 // 1. URL detection
                 val urlItem = detectUrl(query, api, parser)
@@ -53,7 +59,23 @@ fun EchoScope<StandardFeedItem>.jioSaavnSearch(
                 "playlists" to "Playlists",
             )
             page { tab, cursor ->
-                if (query.isBlank()) return@page emptyList<StandardFeedItem>().toFeedPage()
+                if (query.isBlank()) {
+                    val topArtists = runCatching { api.home.topArtists() }.getOrNull()
+                        ?.let { parser.artist.parseTopArtists(it) }
+                        .orEmpty()
+                    return@page if (topArtists.isEmpty()) {
+                        emptyList<StandardFeedItem>().toFeedPage()
+                    } else {
+                        listOf(
+                            StandardFeedItem.Section(
+                                id = "top_artists",
+                                title = "Top Artists",
+                                items = topArtists,
+                            )
+                        ).toFeedPage()
+                    }
+                }
+
                 val page = cursor?.toIntOrNull() ?: 1
 
                 when (tab?.id) {

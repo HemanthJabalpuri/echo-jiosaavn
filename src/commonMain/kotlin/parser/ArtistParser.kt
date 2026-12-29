@@ -50,4 +50,8 @@ class ArtistParser(
     fun parseArtistMoreAlbums(obj: JsonObject): List<Album> =
         obj.obj("topAlbums")?.arr("albums")?.objects()?.mapNotNull(albumParser::parseAlbumToAlbum)
             ?: emptyList()
+
+    fun parseTopArtists(response: JsonObject): List<Artist> =
+        response.arr("top_artists")?.objects()?.mapNotNull(::parseArtistFromJson) ?: emptyList()
+
 }

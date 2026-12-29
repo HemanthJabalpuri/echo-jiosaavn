@@ -37,4 +37,9 @@ class HomeApi(
             "entity_language" to language,
         ),
     )
+
+    suspend fun topArtists(): JsonObject = executeRequest(
+        call = "social.getTopArtists",
+    )
+
 }

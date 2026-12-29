@@ -29,6 +29,9 @@ class SearchParser : BaseParser() {
         playlists = parseSection(response["playlists"]),
     )
 
+    fun parseTopSearches(response: JsonObject): List<MediaItem> =
+        response.arr("results")?.objects()?.mapNotNull(::parseSearchItem) ?: emptyList()
+
     private fun parseSection(element: JsonElement?): List<MediaItem> {
         val data = element?.asObjectOrNull()?.arr("data") ?: return emptyList()
         return data.objects().mapNotNull(::parseSearchItem)
@@ -37,7 +40,7 @@ class SearchParser : BaseParser() {
     private fun parseSearchItem(obj: JsonObject): MediaItem? {
         val type = obj.str("type") ?: return null
         val id = obj.str("id") ?: return null
-        val permaUrl = obj.str("url") ?: ""
+        val permaUrl = obj.str("url")?.takeIf { it.isNotBlank() } ?: obj.str("perma_url") ?: ""
 
         val title = decodeHtml(obj.str("title") ?: "")
         val subtitle = decodeHtml(obj.str("description") ?: "")

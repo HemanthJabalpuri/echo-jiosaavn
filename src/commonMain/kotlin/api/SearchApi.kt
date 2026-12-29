@@ -15,4 +15,10 @@ class SearchApi(
         params = mapOf("query" to query),
         apiVersion = null,
     )
+
+    suspend fun topSearches(language: String? = null): JsonObject = executeRequest(
+        call = "content.getTopSearches",
+        headers = if (!language.isNullOrBlank()) mapOf("Cookie" to "L=$language;") else emptyMap(),
+    )
+
 }
