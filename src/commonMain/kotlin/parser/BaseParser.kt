@@ -73,7 +73,7 @@ open class BaseParser {
                 .takeIf { it.isNotBlank() }?.toImageSource(),
             subtitle = obj.str("subtitle") ?: obj.str("role"),
             extras = mapOf(Extras.PERMA_URL to permaUrl),
-            actions = setOf(ItemAction.Share)
+            actions = setOf(ItemAction.Share, ItemAction.Save)
         )
     }
 

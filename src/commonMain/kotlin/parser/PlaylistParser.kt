@@ -28,7 +28,7 @@ class PlaylistParser(
             subtitle = decodeHtml(obj.str("subtitle") ?: ""),
             isPrivate = moreInfo?.str("share") == "0",
             artists = parsePlaylistArtists(obj),
-            actions = setOf(ItemAction.Share),
+            actions = setOf(ItemAction.Share, ItemAction.Save),
             extras = mapOf(
                 Extras.PERMA_URL to (obj.str("perma_url") ?: ""),
             ),
