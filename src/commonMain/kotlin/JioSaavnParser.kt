@@ -7,6 +7,8 @@ import saavn.parser.RadioParser
 import saavn.parser.SearchParser
 import saavn.parser.TrackParser
 import saavn.parser.HomeParser
+import saavn.parser.AuthParser
+import saavn.parser.LibraryParser
 
 class JioSaavnParser {
     val track = TrackParser()
@@ -16,4 +18,7 @@ class JioSaavnParser {
     val radio = RadioParser(track)
     val search = SearchParser()
     val home = HomeParser(track, album, artist, playlist)
+
+    val auth = AuthParser()
+    val library = LibraryParser()
 }

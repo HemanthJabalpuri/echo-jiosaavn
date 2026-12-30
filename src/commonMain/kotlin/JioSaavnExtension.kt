@@ -14,6 +14,7 @@ import saavn.dsl.jioSaavnFeeds
 import saavn.dsl.jioSaavnHome
 import saavn.dsl.jioSaavnLibrary
 import saavn.dsl.jioSaavnTracker
+import saavn.dsl.jioSaavnAuth
 import saavn.storage.LocalRecentStore
 import saavn.storage.LocalSavedStore
 import saavn.utils.AlbumCache
@@ -55,6 +56,9 @@ val jiosaavn = extension {
     jioSaavnArtists(api, parser)
     jioSaavnFeeds(api, parser)
     jioSaavnHome(api, parser, defaultLanguages)
-    jioSaavnLibrary(recentStore, savedStore)
+    jioSaavnLibrary(api, parser, credentials, recentStore, savedStore)
     jioSaavnTracker(recentStore)
+
+    jioSaavnAuth(api, parser)
+
 }

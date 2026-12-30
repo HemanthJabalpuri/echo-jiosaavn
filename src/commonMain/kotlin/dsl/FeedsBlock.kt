@@ -10,6 +10,7 @@ import saavn.api.ArtistApi
 private const val ARTIST_SONGS_PREFIX = "artist_songs:"
 private const val ARTIST_ALBUMS_PREFIX = "artist_albums:"
 private const val HOME_MORE_PREFIX = "home_more:"
+private const val LIBRARY_MORE_PREFIX = "library_more:"
 
 
 fun EchoScope<StandardFeedItem>.jioSaavnFeeds(
@@ -73,6 +74,29 @@ fun EchoScope<StandardFeedItem>.jioSaavnFeeds(
                         val items = parser.home.parseMoreResponse(response)
                             .map { StandardFeedItem.Media(it) }
                         val next = if (items.size >= defaultSize) (page + 1).toString() else null
+                        items.toFeedPage(nextCursor = next)
+                    }
+                }
+
+                id.startsWith(LIBRARY_MORE_PREFIX) -> {
+                    val type = id.removePrefix(LIBRARY_MORE_PREFIX)
+                    page { _, cursor ->
+                        val page = cursor?.toIntOrNull() ?: 1
+                        val ids = fetchLibraryIds(api, parser, type)
+                        if (ids.isEmpty()) return@page emptyList<StandardFeedItem>().toFeedPage()
+
+                        val start = (page - 1) * LIBRARY_BATCH_SIZE
+                        if (start >= ids.size) return@page emptyList<StandardFeedItem>().toFeedPage()
+                        val chunk = ids.subList(start, minOf(start + LIBRARY_BATCH_SIZE, ids.size))
+
+                        val items: List<StandardFeedItem> = when (type) {
+                            "song" -> fetchLibrarySongs(api, parser, chunk).map { StandardFeedItem.Media(it) }
+                            "album" -> fetchLibraryAlbums(api, parser, chunk).map { StandardFeedItem.Media(it) }
+                            "artist" -> fetchLibraryArtists(api, parser, chunk).map { StandardFeedItem.Media(it) }
+                            "playlist" -> fetchLibraryPlaylists(api, parser, chunk).map { StandardFeedItem.Media(it) }
+                            else -> emptyList()
+                        }
+                        val next = if (start + LIBRARY_BATCH_SIZE < ids.size) (page + 1).toString() else null
                         items.toFeedPage(nextCursor = next)
                     }
                 }

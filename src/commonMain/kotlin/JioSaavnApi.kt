@@ -9,6 +9,8 @@ import saavn.api.RadioApi
 import saavn.api.SearchApi
 import saavn.api.TrackApi
 import saavn.api.HomeApi
+import saavn.api.AuthApi
+import saavn.api.LibraryApi
 
 class JioSaavnApi(http: HttpClient, log: EchoLogger) {
     val track = TrackApi(http, log)
@@ -18,4 +20,8 @@ class JioSaavnApi(http: HttpClient, log: EchoLogger) {
     val radio = RadioApi(http, log)
     val search = SearchApi(http, log)
     val home = HomeApi(http, log)
+
+    val auth = AuthApi(http, log)
+    val library = LibraryApi(http, log)
+
 }
