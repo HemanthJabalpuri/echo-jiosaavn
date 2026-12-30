@@ -12,6 +12,7 @@ import saavn.api.HomeApi
 import saavn.api.AuthApi
 import saavn.api.LibraryApi
 import saavn.api.FollowApi
+import saavn.api.PlaylistEditApi
 
 class JioSaavnApi(http: HttpClient, log: EchoLogger) {
     val track = TrackApi(http, log)
@@ -25,5 +26,6 @@ class JioSaavnApi(http: HttpClient, log: EchoLogger) {
     val auth = AuthApi(http, log)
     val library = LibraryApi(http, log)
     val follow = FollowApi(http, log)
+    val playlistEdit = PlaylistEditApi(http, log)
 
 }

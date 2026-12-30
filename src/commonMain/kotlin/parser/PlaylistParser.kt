@@ -31,6 +31,8 @@ class PlaylistParser(
             actions = setOf(ItemAction.Share, ItemAction.Save, ItemAction.Follow),
             extras = mapOf(
                 Extras.PERMA_URL to (obj.str("perma_url") ?: ""),
+                "uid" to (moreInfo?.str("uid") ?: ""),
+                "contents" to (moreInfo?.str("contents") ?: ""),
             ),
         )
     }
@@ -59,4 +61,10 @@ class PlaylistParser(
 
     fun parseTrendingLanguage(response: JsonObject): String? =
         parseModuleLanguage(response, "currentlyTrendingPlaylists")
+
+    fun parseCreatedPlaylist(response: JsonObject): Playlist? {
+        val details = response.obj("details") ?: return null
+        return parsePlaylistToPlaylist(details)?.copy(isEditable = true)
+    }
+
 }

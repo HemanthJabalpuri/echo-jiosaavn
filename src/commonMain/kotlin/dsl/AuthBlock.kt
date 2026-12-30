@@ -9,11 +9,13 @@ import dev.brahmkshatriya.echo.models.asException
 import saavn.JioSaavnApi
 import saavn.JioSaavnParser
 import saavn.library.LibraryState
+import saavn.utils.SessionState
 
 fun EchoScope<StandardFeedItem>.jioSaavnAuth(
     api: JioSaavnApi,
     parser: JioSaavnParser,
     libraryState: LibraryState,
+    session: SessionState,
 ) {
     val logger = log
     val creds = credentials
@@ -21,6 +23,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnAuth(
     auth {
         onAccountChanged { account ->
             libraryState.clear()
+            session.accountId = account?.id
             if (account == null) {
                 creds.remove("session")
                 creds.remove("cookie")

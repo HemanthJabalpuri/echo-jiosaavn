@@ -13,4 +13,9 @@ class PlaylistCache {
         this.token = token
         this.response = response
     }
+
+    fun clear() {
+        token = null
+        response = null
+    }
 }

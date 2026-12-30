@@ -21,9 +21,13 @@ open class AuthenticatedBaseApi(
     protected suspend fun executeAuthed(
         call: String,
         params: Map<String, String> = emptyMap(),
+        extraHeaders: Map<String, String> = emptyMap(),
     ): JsonObject = executeRequest(
         call = call,
         params = params,
+        headers = extraHeaders,
         credential = "session",
     )
+
 }
+
