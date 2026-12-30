@@ -4,8 +4,8 @@ plugins {
 
 echoExtensionRepo {
     packageId = "dev.brahmkshatriya.echo.extension.jiosaavn"
-    version = "0.0.5"
-    versionCode = 5
+    version = "0.0.6"
+    versionCode = 6
     minEchoVersion = "0.1.0"
     author("Hemanth")
     repoUrl = "https://github.com/HemanthJabalpuri/echo-jiosaavn"
@@ -29,9 +29,9 @@ echoExtensionRepo {
             // webSocket("realtime.example.com")
             // tcp("192.168.1.50:6600")
             // udp("239.255.255.250:1900")
-            // webView("example.com", "*.example.com")
+            webView("www.jiosaavn.com", "https://www.jiosaavn.com/login")
             storage()
-            // credentials()
+            credentials()
             // extensions()
         }
 
