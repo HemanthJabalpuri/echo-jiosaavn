@@ -38,7 +38,7 @@ class AlbumParser(
                 "year" to (obj.str("year") ?: ""),
                 "language" to (obj.str("language") ?: ""),
             ),
-            actions = setOf(ItemAction.Share, ItemAction.Save)
+            actions = setOf(ItemAction.Share, ItemAction.Save, ItemAction.Like)
         )
     }
 

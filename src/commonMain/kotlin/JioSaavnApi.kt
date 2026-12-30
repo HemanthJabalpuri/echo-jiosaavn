@@ -11,6 +11,7 @@ import saavn.api.TrackApi
 import saavn.api.HomeApi
 import saavn.api.AuthApi
 import saavn.api.LibraryApi
+import saavn.api.FollowApi
 
 class JioSaavnApi(http: HttpClient, log: EchoLogger) {
     val track = TrackApi(http, log)
@@ -23,5 +24,6 @@ class JioSaavnApi(http: HttpClient, log: EchoLogger) {
 
     val auth = AuthApi(http, log)
     val library = LibraryApi(http, log)
+    val follow = FollowApi(http, log)
 
 }

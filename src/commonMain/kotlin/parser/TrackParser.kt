@@ -79,7 +79,7 @@ class TrackParser : BaseParser() {
                 "language" to (obj.str("language") ?: ""),
             ),
             streamables = streamables,
-            actions = setOf(ItemAction.Share, ItemAction.Save)
+            actions = setOf(ItemAction.Share, ItemAction.Save, ItemAction.Like)
         )
     }
 

@@ -7,6 +7,7 @@ import dev.brahmkshatriya.echo.models.StandardFeedItem
 import dev.brahmkshatriya.echo.models.toFeedPage
 import saavn.JioSaavnApi
 import saavn.JioSaavnParser
+import saavn.library.LibraryState
 import saavn.storage.LocalRecentStore
 import saavn.storage.LocalSavedStore
 
@@ -16,6 +17,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnLibrary(
     credentials: EchoCredentials,
     recentStore: LocalRecentStore,
     savedStore: LocalSavedStore,
+    libraryState: LibraryState,
 ) {
     val creds = credentials
     library {
@@ -26,7 +28,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnLibrary(
                     "jiosaavn" -> if (creds.get("cookie") == null) {
                         emptyList<StandardFeedItem>().toFeedPage()
                     } else {
-                        buildJioSaavnShelves(api, parser)
+                        buildJioSaavnShelves(api, parser, libraryState)
                     }
                     else -> buildLocalShelves(recentStore, savedStore)
                 }
@@ -62,9 +64,11 @@ private suspend fun buildLocalShelves(
 private suspend fun buildJioSaavnShelves(
     api: JioSaavnApi,
     parser: JioSaavnParser,
+    libraryState: LibraryState,
 ): dev.brahmkshatriya.echo.models.FeedPage<StandardFeedItem> {
     val library = runCatching { api.library.getAll() }.getOrNull()
         ?: return emptyList<StandardFeedItem>().toFeedPage()
+    libraryState.updateFrom(library)
     val shelves = mutableListOf<StandardFeedItem>()
     val n = LIBRARY_BATCH_SIZE
 

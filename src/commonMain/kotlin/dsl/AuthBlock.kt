@@ -8,16 +8,19 @@ import dev.brahmkshatriya.echo.models.WebProfile
 import dev.brahmkshatriya.echo.models.asException
 import saavn.JioSaavnApi
 import saavn.JioSaavnParser
+import saavn.library.LibraryState
 
 fun EchoScope<StandardFeedItem>.jioSaavnAuth(
     api: JioSaavnApi,
     parser: JioSaavnParser,
+    libraryState: LibraryState,
 ) {
     val logger = log
     val creds = credentials
 
     auth {
         onAccountChanged { account ->
+            libraryState.clear()
             if (account == null) {
                 creds.remove("session")
                 creds.remove("cookie")

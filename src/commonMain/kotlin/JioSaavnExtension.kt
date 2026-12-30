@@ -15,12 +15,14 @@ import saavn.dsl.jioSaavnHome
 import saavn.dsl.jioSaavnLibrary
 import saavn.dsl.jioSaavnTracker
 import saavn.dsl.jioSaavnAuth
+import saavn.library.LibraryState
 import saavn.storage.LocalRecentStore
 import saavn.storage.LocalSavedStore
 import saavn.utils.AlbumCache
 import saavn.utils.TrackCache
 import saavn.utils.PlaylistCache
 import saavn.utils.LANGUAGES
+
 
 @Extension("jiosaavn")
 val jiosaavn = extension {
@@ -47,18 +49,20 @@ val jiosaavn = extension {
         savedStore.load()
     }
 
+    val libraryState = LibraryState(api, parser)
+
     jioSaavnSearch(api, parser, defaultLanguages)
     jioSaavnTracks(api, parser, albumCache, trackCache)
     jioSaavnAlbums(api, parser, albumCache)
     jioSaavnRadio(api, parser)
-    jioSaavnActions(savedStore)
+    jioSaavnActions(savedStore, libraryState, credentials)
     jioSaavnPlaylists(api, parser, playlistCache)
     jioSaavnArtists(api, parser)
     jioSaavnFeeds(api, parser)
     jioSaavnHome(api, parser, defaultLanguages)
-    jioSaavnLibrary(api, parser, credentials, recentStore, savedStore)
+    jioSaavnLibrary(api, parser, credentials, recentStore, savedStore, libraryState)
     jioSaavnTracker(recentStore)
 
-    jioSaavnAuth(api, parser)
+    jioSaavnAuth(api, parser, libraryState)
 
 }
