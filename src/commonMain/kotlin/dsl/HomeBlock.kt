@@ -3,7 +3,7 @@ package saavn.dsl
 import dev.brahmkshatriya.echo.dsl.EchoScope
 import dev.brahmkshatriya.echo.dsl.SettingProperty
 import dev.brahmkshatriya.echo.models.FeedRef
-import dev.brahmkshatriya.echo.models.StandardFeedItem
+import dev.brahmkshatriya.echo.models.FeedItem
 import dev.brahmkshatriya.echo.models.toFeedPage
 import saavn.JioSaavnApi
 import saavn.JioSaavnParser
@@ -11,7 +11,7 @@ import saavn.parser.HomeSection
 import saavn.utils.LANGUAGES
 
 
-fun EchoScope<StandardFeedItem>.jioSaavnHome(
+fun EchoScope.jioSaavnHome(
     api: JioSaavnApi,
     parser: JioSaavnParser,
     defaultLanguages: SettingProperty<Set<String>>
@@ -39,7 +39,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnHome(
     }
 }
 
-private fun buildShelf(section: HomeSection, language: String): StandardFeedItem {
+private fun buildShelf(section: HomeSection, language: String): FeedItem {
     val more = section.moreInfo?.let { info ->
         FeedRef(
             id = "home_more:${section.id}",
@@ -53,7 +53,7 @@ private fun buildShelf(section: HomeSection, language: String): StandardFeedItem
             ),
         )
     }
-    return StandardFeedItem.Section(
+    return FeedItem.Section(
         id = section.id,
         title = section.title,
         subtitle = section.subtitle,

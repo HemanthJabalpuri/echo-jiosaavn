@@ -32,7 +32,7 @@ class ArtistParser(
             ?: emptyList()
 
     fun parseArtistSimilarArtists(obj: JsonObject): List<Artist> =
-        obj.arr("similarArtists")?.objects()?.mapNotNull(::parseArtistFromJson) ?: emptyList()
+        obj.arr("similarArtists")?.objects()?.mapNotNull(::parseArtistToArtist) ?: emptyList()
 
     fun parseArtistSearchResults(obj: JsonObject): List<Artist> =
         obj.arr("results")?.objects()?.mapNotNull(::parseArtistToArtist) ?: emptyList()
@@ -52,6 +52,6 @@ class ArtistParser(
             ?: emptyList()
 
     fun parseTopArtists(response: JsonObject): List<Artist> =
-        response.arr("top_artists")?.objects()?.mapNotNull(::parseArtistFromJson) ?: emptyList()
+        response.arr("top_artists")?.objects()?.mapNotNull(::parseArtistToArtist) ?: emptyList()
 
 }

@@ -2,13 +2,13 @@ package saavn.dsl
 
 import dev.brahmkshatriya.echo.dsl.EchoScope
 import dev.brahmkshatriya.echo.models.FeedRef
-import dev.brahmkshatriya.echo.models.StandardFeedItem
+import dev.brahmkshatriya.echo.models.FeedItem
 import dev.brahmkshatriya.echo.models.toFeedPage
 import saavn.JioSaavnApi
 import saavn.JioSaavnParser
 import saavn.utils.getToken
 
-fun EchoScope<StandardFeedItem>.jioSaavnArtists(
+fun EchoScope.jioSaavnArtists(
     api: JioSaavnApi,
     parser: JioSaavnParser,
 ) {
@@ -21,11 +21,11 @@ fun EchoScope<StandardFeedItem>.jioSaavnArtists(
         feed { artist ->
             page { _, _ ->
                 val response = api.artist.getDetails(artist.getToken())
-                val shelves = mutableListOf<StandardFeedItem>()
+                val shelves = mutableListOf<FeedItem>()
 
                 val topSongs = parser.artist.parseArtistTopSongs(response)
                 if (topSongs.isNotEmpty()) {
-                    shelves += StandardFeedItem.TrackList(
+                    shelves += FeedItem.TrackList(
                         id = "artist_songs",
                         title = "Top Songs",
                         subtitle = "${topSongs.size} songs",
@@ -40,7 +40,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnArtists(
 
                 val topAlbums = parser.artist.parseArtistTopAlbums(response)
                 if (topAlbums.isNotEmpty()) {
-                    shelves += StandardFeedItem.Section(
+                    shelves += FeedItem.Section(
                         id = "artist_albums",
                         title = "Top Albums",
                         subtitle = "${topAlbums.size} albums",
@@ -55,7 +55,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnArtists(
 
                 val singles = parser.artist.parseArtistSingles(response)
                 if (singles.isNotEmpty()) {
-                    shelves += StandardFeedItem.Section(
+                    shelves += FeedItem.Section(
                         id = "artist_singles",
                         title = "Singles",
                         subtitle = "${singles.size} singles",
@@ -65,7 +65,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnArtists(
 
                 val dedicated = parser.artist.parseArtistDedicatedPlaylists(response)
                 if (dedicated.isNotEmpty()) {
-                    shelves += StandardFeedItem.Section(
+                    shelves += FeedItem.Section(
                         id = "artist_dedicated_playlists",
                         title = "Dedicated Playlists",
                         subtitle = "${dedicated.size} playlists",
@@ -75,7 +75,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnArtists(
 
                 val featured = parser.artist.parseArtistFeaturedPlaylists(response)
                 if (featured.isNotEmpty()) {
-                    shelves += StandardFeedItem.Section(
+                    shelves += FeedItem.Section(
                         id = "artist_featured_playlists",
                         title = "Featured In",
                         subtitle = "${featured.size} playlists",
@@ -85,7 +85,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnArtists(
 
                 val similar = parser.artist.parseArtistSimilarArtists(response)
                 if (similar.isNotEmpty()) {
-                    shelves += StandardFeedItem.Section(
+                    shelves += FeedItem.Section(
                         id = "similar_artists",
                         title = "Similar Artists",
                         subtitle = "${similar.size} artists",

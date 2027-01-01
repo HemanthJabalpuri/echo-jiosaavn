@@ -1,6 +1,7 @@
 package saavn
 
 import dev.brahmkshatriya.echo.dsl.EchoLogger
+import dev.brahmkshatriya.echo.dsl.EchoAccounts
 import io.ktor.client.HttpClient
 import saavn.api.AlbumApi
 import saavn.api.ArtistApi
@@ -14,7 +15,7 @@ import saavn.api.LibraryApi
 import saavn.api.FollowApi
 import saavn.api.PlaylistEditApi
 
-class JioSaavnApi(http: HttpClient, log: EchoLogger) {
+class JioSaavnApi(http: HttpClient, log: EchoLogger, accounts: EchoAccounts) {
     val track = TrackApi(http, log)
     val album = AlbumApi(http, log)
     val artist = ArtistApi(http, log)
@@ -24,8 +25,7 @@ class JioSaavnApi(http: HttpClient, log: EchoLogger) {
     val home = HomeApi(http, log)
 
     val auth = AuthApi(http, log)
-    val library = LibraryApi(http, log)
-    val follow = FollowApi(http, log)
-    val playlistEdit = PlaylistEditApi(http, log)
-
+    val library = LibraryApi(http, log, accounts)
+    val follow = FollowApi(http, log, accounts)
+    val playlistEdit = PlaylistEditApi(http, log, accounts)
 }

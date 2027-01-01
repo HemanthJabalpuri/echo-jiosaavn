@@ -1,11 +1,11 @@
 package saavn.dsl
 
 import dev.brahmkshatriya.echo.dsl.EchoScope
-import dev.brahmkshatriya.echo.models.StandardFeedItem
+import dev.brahmkshatriya.echo.models.FeedItem
 import dev.brahmkshatriya.echo.models.TrackerScope
 import saavn.storage.LocalRecentStore
 
-fun EchoScope<StandardFeedItem>.jioSaavnTracker(recentStore: LocalRecentStore) {
+fun EchoScope.jioSaavnTracker(recentStore: LocalRecentStore) {
     val logger = log
     tracker {
         scope = TrackerScope.OwnExtension

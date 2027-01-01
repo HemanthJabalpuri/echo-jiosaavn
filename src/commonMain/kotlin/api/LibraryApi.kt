@@ -1,13 +1,15 @@
 package saavn.api
 
 import dev.brahmkshatriya.echo.dsl.EchoLogger
+import dev.brahmkshatriya.echo.dsl.EchoAccounts
 import io.ktor.client.HttpClient
 import kotlinx.serialization.json.JsonObject
 
 class LibraryApi(
     http: HttpClient,
     log: EchoLogger,
-) : AuthenticatedBaseApi(http, log) {
+    accounts: EchoAccounts,
+) : AuthenticatedBaseApi(http, log, accounts) {
 
     suspend fun getAll(): JsonObject = executeAuthed(call = "library.getAll")
 

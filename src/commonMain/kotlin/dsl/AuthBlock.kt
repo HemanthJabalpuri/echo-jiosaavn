@@ -3,45 +3,26 @@ package saavn.dsl
 import dev.brahmkshatriya.echo.dsl.EchoScope
 import dev.brahmkshatriya.echo.models.AuthResult
 import dev.brahmkshatriya.echo.models.EchoError
-import dev.brahmkshatriya.echo.models.StandardFeedItem
+import dev.brahmkshatriya.echo.models.FeedItem
 import dev.brahmkshatriya.echo.models.WebProfile
 import dev.brahmkshatriya.echo.models.asException
 import saavn.JioSaavnApi
 import saavn.JioSaavnParser
-import saavn.library.LibraryState
+import saavn.cache.LibraryState
 import saavn.utils.SessionState
 
-fun EchoScope<StandardFeedItem>.jioSaavnAuth(
+fun EchoScope.jioSaavnAuth(
     api: JioSaavnApi,
     parser: JioSaavnParser,
     libraryState: LibraryState,
     session: SessionState,
 ) {
     val logger = log
-    val creds = credentials
 
     auth {
-        onAccountChanged { account ->
+        onAccountChanged { account, _ ->
             libraryState.clear()
             session.accountId = account?.id
-            if (account == null) {
-                creds.remove("session")
-                creds.remove("cookie")
-                return@onAccountChanged
-            }
-            val cookie = creds.get("cookie:${account.id}")
-            creds.remove("session")
-            if (cookie == null) {
-                creds.remove("cookie")
-                return@onAccountChanged
-            }
-            creds.put("cookie", cookie)
-            creds.bindHttpHeader(
-                name = "session",
-                headerName = "Cookie",
-                headerValue = cookie,
-                allowedHosts = listOf("www.jiosaavn.com"),
-            )
         }
 
         webLogin(id = "web", label = "Sign in", initialUrl = "https://www.jiosaavn.com/login") {
@@ -60,19 +41,9 @@ fun EchoScope<StandardFeedItem>.jioSaavnAuth(
                 val account = parser.auth.parseUser(response)
                     ?: throw EchoError.LoginRequired.asException()
 
-                creds.put("cookie:${account.id}", cookie)   // per-account store
-                creds.put("cookie", cookie)                  // active
-                creds.remove("session")
-                creds.bindHttpHeader(
-                    name = "session",
-                    headerName = "Cookie",
-                    headerValue = cookie,
-                    allowedHosts = listOf("www.jiosaavn.com"),
-                )
-                AuthResult(account)
+                // The per-account vault stores the secret via AuthResult.secrets.
+                AuthResult(account, mapOf("cookie" to cookie))
             }
         }
     }
-
-
 }

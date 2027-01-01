@@ -2,7 +2,7 @@ package saavn.dsl
 
 import dev.brahmkshatriya.echo.dsl.EchoScope
 import dev.brahmkshatriya.echo.dsl.SettingProperty
-import dev.brahmkshatriya.echo.models.StandardFeedItem
+import dev.brahmkshatriya.echo.models.FeedItem
 import dev.brahmkshatriya.echo.models.toFeedPage
 import dev.brahmkshatriya.echo.models.MediaItem
 import dev.brahmkshatriya.echo.models.QuickSearchItem
@@ -15,7 +15,7 @@ import saavn.JioSaavnParser
 private const val ALL_LIMIT = 10
 private const val TAB_LIMIT = 20
 
-fun EchoScope<StandardFeedItem>.jioSaavnSearch(
+fun EchoScope.jioSaavnSearch(
     api: JioSaavnApi,
     parser: JioSaavnParser,
     defaultLanguages: SettingProperty<Set<String>>
@@ -64,10 +64,10 @@ fun EchoScope<StandardFeedItem>.jioSaavnSearch(
                         ?.let { parser.artist.parseTopArtists(it) }
                         .orEmpty()
                     return@page if (topArtists.isEmpty()) {
-                        emptyList<StandardFeedItem>().toFeedPage()
+                        emptyList<FeedItem>().toFeedPage()
                     } else {
                         listOf(
-                            StandardFeedItem.Section(
+                            FeedItem.Section(
                                 id = "top_artists",
                                 title = "Top Artists",
                                 items = topArtists,
@@ -84,7 +84,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnSearch(
                             api.track.search(query, page, TAB_LIMIT)
                         )
                         val next = if (tracks.size >= TAB_LIMIT) (page + 1).toString() else null
-                        tracks.map { StandardFeedItem.Media(it) }.toFeedPage(nextCursor = next)
+                        tracks.map { FeedItem.Media(it) }.toFeedPage(nextCursor = next)
                     }
 
                     "albums" -> {
@@ -92,7 +92,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnSearch(
                             api.album.search(query, page, TAB_LIMIT)
                         )
                         val next = if (albums.size >= TAB_LIMIT) (page + 1).toString() else null
-                        albums.map { StandardFeedItem.Media(it) }.toFeedPage(nextCursor = next)
+                        albums.map { FeedItem.Media(it) }.toFeedPage(nextCursor = next)
                     }
 
                     "playlists" -> {
@@ -100,7 +100,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnSearch(
                             api.playlist.search(query, page, TAB_LIMIT)
                         )
                         val next = if (playlists.size >= TAB_LIMIT) (page + 1).toString() else null
-                        playlists.map { StandardFeedItem.Media(it) }.toFeedPage(nextCursor = next)
+                        playlists.map { FeedItem.Media(it) }.toFeedPage(nextCursor = next)
                     }
 
                     "artists" -> {
@@ -108,7 +108,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnSearch(
                             api.artist.search(query, page, TAB_LIMIT)
                         )
                         val next = if (artists.size >= TAB_LIMIT) (page + 1).toString() else null
-                        artists.map { StandardFeedItem.Media(it) }.toFeedPage(nextCursor = next)
+                        artists.map { FeedItem.Media(it) }.toFeedPage(nextCursor = next)
                     }
 
                     else -> allSearch(query, api, parser)
@@ -122,7 +122,7 @@ private suspend fun allSearch(
     query: String,
     api: JioSaavnApi,
     parser: JioSaavnParser
-): dev.brahmkshatriya.echo.models.FeedPage<StandardFeedItem> = coroutineScope {
+): dev.brahmkshatriya.echo.models.FeedPage<FeedItem> = coroutineScope {
     val songsDeferred = async {
         runCatching {
             parser.track.parseSongSearchResults(api.track.search(query, 1, ALL_LIMIT))
@@ -149,30 +149,30 @@ private suspend fun allSearch(
     val playlists = playlistsDeferred.await()
     val artists = artistsDeferred.await()
 
-    val shelves = mutableListOf<StandardFeedItem>()
+    val shelves = mutableListOf<FeedItem>()
     if (songs.isNotEmpty()) {
-        shelves += StandardFeedItem.Section(
+        shelves += FeedItem.Section(
             id = "search_songs",
             title = "Songs",
             items = songs,
         )
     }
     if (albums.isNotEmpty()) {
-        shelves += StandardFeedItem.Section(
+        shelves += FeedItem.Section(
             id = "search_albums",
             title = "Albums",
             items = albums,
         )
     }
     if (playlists.isNotEmpty()) {
-        shelves += StandardFeedItem.Section(
+        shelves += FeedItem.Section(
             id = "search_playlists",
             title = "Playlists",
             items = playlists,
         )
     }
     if (artists.isNotEmpty()) {
-        shelves += StandardFeedItem.Section(
+        shelves += FeedItem.Section(
             id = "search_artists",
             title = "Artists",
             items = artists,

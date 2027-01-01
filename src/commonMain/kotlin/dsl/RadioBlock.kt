@@ -3,7 +3,7 @@ package saavn.dsl
 import dev.brahmkshatriya.echo.dsl.EchoScope
 import dev.brahmkshatriya.echo.models.Actionable
 import dev.brahmkshatriya.echo.models.Radio
-import dev.brahmkshatriya.echo.models.StandardFeedItem
+import dev.brahmkshatriya.echo.models.FeedItem
 import dev.brahmkshatriya.echo.models.Track
 import dev.brahmkshatriya.echo.models.radio
 import dev.brahmkshatriya.echo.models.toFeedPage
@@ -12,7 +12,7 @@ import saavn.JioSaavnParser
 import saavn.utils.Extras
 import saavn.utils.ParsingJson
 
-fun EchoScope<StandardFeedItem>.jioSaavnRadio(
+fun EchoScope.jioSaavnRadio(
     api: JioSaavnApi,
     parser: JioSaavnParser,
 ) {

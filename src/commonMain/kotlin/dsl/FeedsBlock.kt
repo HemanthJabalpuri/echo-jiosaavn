@@ -1,7 +1,7 @@
 package saavn.dsl
 
 import dev.brahmkshatriya.echo.dsl.EchoScope
-import dev.brahmkshatriya.echo.models.StandardFeedItem
+import dev.brahmkshatriya.echo.models.FeedItem
 import dev.brahmkshatriya.echo.models.toFeedPage
 import saavn.JioSaavnApi
 import saavn.JioSaavnParser
@@ -13,7 +13,7 @@ private const val HOME_MORE_PREFIX = "home_more:"
 private const val LIBRARY_MORE_PREFIX = "library_more:"
 
 
-fun EchoScope<StandardFeedItem>.jioSaavnFeeds(
+fun EchoScope.jioSaavnFeeds(
     api: JioSaavnApi,
     parser: JioSaavnParser,
 ) {
@@ -37,14 +37,14 @@ fun EchoScope<StandardFeedItem>.jioSaavnFeeds(
                             ArtistApi.ArtistCategory.POPULAR
                         }
 
-                        val items: List<StandardFeedItem> = if (isSongs) {
+                        val items: List<FeedItem> = if (isSongs) {
                             parser.artist.parseArtistMoreSongs(
                                 api.artist.getMoreSongs(artistId, page, category)
-                            ).map { StandardFeedItem.Media(it) }
+                            ).map { FeedItem.Media(it) }
                         } else {
                             parser.artist.parseArtistMoreAlbums(
                                 api.artist.getMoreAlbums(artistId, page, category)
-                            ).map { StandardFeedItem.Media(it) }
+                            ).map { FeedItem.Media(it) }
                         }
 
                         val next = if (items.isNotEmpty()) (page + 1).toString() else null
@@ -61,7 +61,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnFeeds(
                     val language = extras["language"]
 
                     page { _, cursor ->
-                        if (moreApi.isBlank()) return@page emptyList<StandardFeedItem>().toFeedPage()
+                        if (moreApi.isBlank()) return@page emptyList<FeedItem>().toFeedPage()
                         val page = cursor?.toIntOrNull() ?: 1
                         val response = api.home.getMore(
                             api = moreApi,
@@ -72,7 +72,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnFeeds(
                             language = language,
                         )
                         val items = parser.home.parseMoreResponse(response)
-                            .map { StandardFeedItem.Media(it) }
+                            .map { FeedItem.Media(it) }
                         val next = if (items.size >= defaultSize) (page + 1).toString() else null
                         items.toFeedPage(nextCursor = next)
                     }
@@ -83,17 +83,17 @@ fun EchoScope<StandardFeedItem>.jioSaavnFeeds(
                     page { _, cursor ->
                         val page = cursor?.toIntOrNull() ?: 1
                         val ids = fetchLibraryIds(api, parser, type)
-                        if (ids.isEmpty()) return@page emptyList<StandardFeedItem>().toFeedPage()
+                        if (ids.isEmpty()) return@page emptyList<FeedItem>().toFeedPage()
 
                         val start = (page - 1) * LIBRARY_BATCH_SIZE
-                        if (start >= ids.size) return@page emptyList<StandardFeedItem>().toFeedPage()
+                        if (start >= ids.size) return@page emptyList<FeedItem>().toFeedPage()
                         val chunk = ids.subList(start, minOf(start + LIBRARY_BATCH_SIZE, ids.size))
 
-                        val items: List<StandardFeedItem> = when (type) {
-                            "song" -> fetchLibrarySongs(api, parser, chunk).map { StandardFeedItem.Media(it) }
-                            "album" -> fetchLibraryAlbums(api, parser, chunk).map { StandardFeedItem.Media(it) }
-                            "artist" -> fetchLibraryArtists(api, parser, chunk).map { StandardFeedItem.Media(it) }
-                            "playlist" -> fetchLibraryPlaylists(api, parser, chunk).map { StandardFeedItem.Media(it) }
+                        val items: List<FeedItem> = when (type) {
+                            "song" -> fetchLibrarySongs(api, parser, chunk).map { FeedItem.Media(it) }
+                            "album" -> fetchLibraryAlbums(api, parser, chunk).map { FeedItem.Media(it) }
+                            "artist" -> fetchLibraryArtists(api, parser, chunk).map { FeedItem.Media(it) }
+                            "playlist" -> fetchLibraryPlaylists(api, parser, chunk).map { FeedItem.Media(it) }
                             else -> emptyList()
                         }
                         val next = if (start + LIBRARY_BATCH_SIZE < ids.size) (page + 1).toString() else null
@@ -102,7 +102,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnFeeds(
                 }
 
                 else -> {
-                    page { _, _ -> emptyList<StandardFeedItem>().toFeedPage() }
+                    page { _, _ -> emptyList<FeedItem>().toFeedPage() }
                 }
             }
         }

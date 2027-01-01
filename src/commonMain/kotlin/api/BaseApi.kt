@@ -1,7 +1,6 @@
 package saavn.api
 
 import dev.brahmkshatriya.echo.dsl.EchoLogger
-import dev.brahmkshatriya.echo.dsl.credential
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
@@ -36,7 +35,6 @@ open class BaseApi(
         headers: Map<String, String> = emptyMap(),
         apiVersion: String? = defaultApiVersion,
         ctx: String? = defaultCtx,
-        credential: String? = null,
     ): JsonObject {
         log.info("JioSaavn: $call $params")
         val response = http.get(BASE_URL) {
@@ -47,7 +45,6 @@ open class BaseApi(
             if (ctx != null) parameter("ctx", ctx)
             params.forEach { (k, v) -> parameter(k, v) }
             headers.forEach { (k, v) -> header(k, v) }
-            if (credential != null) credential(credential)
         }
         if (response.status.value !in 200..299) {
             throw Exception("HTTP ${response.status.value}")

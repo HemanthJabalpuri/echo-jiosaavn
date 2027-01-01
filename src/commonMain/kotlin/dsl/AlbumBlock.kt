@@ -3,15 +3,15 @@ package saavn.dsl
 import dev.brahmkshatriya.echo.dsl.EchoScope
 import saavn.JioSaavnApi
 import saavn.JioSaavnParser
-import saavn.utils.AlbumCache
+import saavn.cache.AlbumCache
 import saavn.utils.Extras
 import saavn.utils.getToken
 import dev.brahmkshatriya.echo.models.Album
-import dev.brahmkshatriya.echo.models.StandardFeedItem
+import dev.brahmkshatriya.echo.models.FeedItem
 import dev.brahmkshatriya.echo.models.toFeedPage
 import kotlinx.serialization.json.JsonObject
 
-fun EchoScope<StandardFeedItem>.jioSaavnAlbums(
+fun EchoScope.jioSaavnAlbums(
     api: JioSaavnApi,
     parser: JioSaavnParser,
     cache: AlbumCache,
@@ -35,11 +35,11 @@ fun EchoScope<StandardFeedItem>.jioSaavnAlbums(
         feed { album ->
             page { _, _ ->
                 val response = details(album)
-                val shelves = mutableListOf<StandardFeedItem>()
+                val shelves = mutableListOf<FeedItem>()
 
                 val allArtists = parser.album.parseAllArtistsFromExtras(album.extras[Extras.ARTIST_MAP])
                 if (allArtists.isNotEmpty()) {
-                    shelves += StandardFeedItem.Section(
+                    shelves += FeedItem.Section(
                         id = "all_artists",
                         title = "Artists",
                         subtitle = "${allArtists.size} artists",
@@ -51,7 +51,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnAlbums(
                     val reco = parser.album.parseAlbumResults(api.album.getAlbumReco(album.id))
                         .filter { it.id != album.id }
                     if (reco.isNotEmpty()) {
-                        shelves += StandardFeedItem.Section(
+                        shelves += FeedItem.Section(
                             id = "you_might_like",
                             title = "You Might Like",
                             subtitle = "${reco.size} albums",
@@ -66,7 +66,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnAlbums(
                         val trending = parser.album.parseAlbumResults(api.home.getTrending("album", language))
                             .filter { it.id != album.id }
                         if (trending.isNotEmpty()) {
-                            shelves += StandardFeedItem.Section(
+                            shelves += FeedItem.Section(
                                 id = "trending_albums",
                                 title = "Trending Albums",
                                 subtitle = "${trending.size} albums",
@@ -84,7 +84,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnAlbums(
                             api.album.getTopAlbumsOfYear(year, language)
                         ).filter { it.id != album.id }
                         if (sameYear.isNotEmpty()) {
-                            shelves += StandardFeedItem.Section(
+                            shelves += FeedItem.Section(
                                 id = "top_albums_year",
                                 title = "Top Albums of $year",
                                 subtitle = "${sameYear.size} albums",

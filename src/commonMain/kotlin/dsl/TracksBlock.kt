@@ -3,17 +3,17 @@ package saavn.dsl
 import dev.brahmkshatriya.echo.dsl.EchoScope
 import saavn.JioSaavnApi
 import saavn.JioSaavnParser
-import saavn.utils.AlbumCache
-import saavn.utils.TrackCache
+import saavn.cache.AlbumCache
+import saavn.cache.TrackCache
 import saavn.utils.Extras
 import saavn.utils.decryptMediaUrl
 import saavn.utils.getToken
 import saavn.utils.qualityUrl
-import dev.brahmkshatriya.echo.models.StandardFeedItem
+import dev.brahmkshatriya.echo.models.FeedItem
 import dev.brahmkshatriya.echo.models.toFeedPage
 import dev.brahmkshatriya.echo.models.toStreamMedia
 
-fun EchoScope<StandardFeedItem>.jioSaavnTracks(
+fun EchoScope.jioSaavnTracks(
     api: JioSaavnApi,
     parser: JioSaavnParser,
     albumCache: AlbumCache,
@@ -38,14 +38,14 @@ fun EchoScope<StandardFeedItem>.jioSaavnTracks(
 
         feed { track ->
             page { _, _ ->
-                val shelves = mutableListOf<StandardFeedItem>()
+                val shelves = mutableListOf<FeedItem>()
 
                 // ---- Other Artists ----
                 val otherArtists = parser.track.parseOtherArtistsFromExtras(
                     track.extras[Extras.ARTIST_MAP]
                 )
                 if (otherArtists.isNotEmpty()) {
-                    shelves += StandardFeedItem.Section(
+                    shelves += FeedItem.Section(
                         id = "other_artists",
                         title = "Other Artists",
                         subtitle = "${otherArtists.size} artists",
@@ -61,7 +61,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnTracks(
                         val songs = parser.radio.parseSongSuggestions(resp)
                             .filter { it.id != track.id }
                         if (songs.isNotEmpty()) {
-                            shelves += StandardFeedItem.TrackList(
+                            shelves += FeedItem.TrackList(
                                 id = "similar_tracks",
                                 title = "Similar Tracks",
                                 subtitle = "You might also like",
@@ -80,7 +80,7 @@ fun EchoScope<StandardFeedItem>.jioSaavnTracks(
                         val otherTracks = parser.album.parseAlbumTracks(response)
                             .filter { it.id != track.id }
                         if (otherTracks.isNotEmpty()) {
-                            shelves += StandardFeedItem.TrackList(
+                            shelves += FeedItem.TrackList(
                                 id = "more_from_album",
                                 title = "More from ${album.title}",
                                 subtitle = "${otherTracks.size} tracks",
