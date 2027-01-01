@@ -4,8 +4,8 @@ plugins {
 
 echoExtensionRepo {
     packageId = "dev.brahmkshatriya.echo.extension.jiosaavn"
-    version = "0.0.6"
-    versionCode = 6
+    version = "0.1.0"
+    versionCode = 10
     minEchoVersion = "0.1.0"
     author("Hemanth")
     repoUrl = "https://github.com/HemanthJabalpuri/echo-jiosaavn"
