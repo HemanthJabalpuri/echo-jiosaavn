@@ -3,8 +3,7 @@ package saavn.dsl
 import dev.brahmkshatriya.echo.dsl.EchoScope
 import saavn.JioSaavnApi
 import saavn.JioSaavnParser
-import saavn.cache.AlbumCache
-import saavn.cache.TrackCache
+import saavn.JioSaavnCache
 import saavn.utils.Extras
 import saavn.utils.decryptMediaUrl
 import saavn.utils.getToken
@@ -16,16 +15,15 @@ import dev.brahmkshatriya.echo.models.toStreamMedia
 fun EchoScope.jioSaavnTracks(
     api: JioSaavnApi,
     parser: JioSaavnParser,
-    albumCache: AlbumCache,
-    trackCache: TrackCache,
+    cache: JioSaavnCache,
 ) {
 
     tracks {
 
         load { partial ->
             val token = partial.getToken()
-            val response = trackCache.get(token)
-                ?: api.track.getDetails(token).also { trackCache.put(token, it) }
+            val response = cache.track.get(token)
+                ?: api.track.getDetails(token).also { cache.track.put(token, it) }
             parser.track.parseSongDetails(response).firstOrNull() ?: partial
         }
 
@@ -43,8 +41,11 @@ fun EchoScope.jioSaavnTracks(
                 "album" to "More from Album",
             )
             page { tab, _ ->
+                val tabId = tab?.id ?: "artists"
+                val itemKey = "track:${track.id}"
+                cache.feed.get(itemKey, tabId)?.let { return@page it.toFeedPage() }
                 val shelves = mutableListOf<FeedItem>()
-                when (tab?.id ?: "artists") {
+                when (tabId) {
                     "artists" -> {
                         val artists = parser.track.parseAllArtistsFromExtras(track.extras[Extras.ARTIST_MAP])
                         if (artists.isNotEmpty()) {
@@ -82,8 +83,8 @@ fun EchoScope.jioSaavnTracks(
                         if (album != null) {
                             runCatching {
                                 val token = album.getToken()
-                                val response = albumCache.get(token)
-                                    ?: api.album.getDetails(token).also { albumCache.put(token, it) }
+                                val response = cache.album.get(token)
+                                    ?: api.album.getDetails(token).also { cache.album.put(token, it) }
                                 val otherTracks = parser.album.parseAlbumTracks(response)
                                     .filter { it.id != track.id }
                                 if (otherTracks.isNotEmpty()) {
@@ -99,6 +100,7 @@ fun EchoScope.jioSaavnTracks(
                         }
                     }
                 }
+                if (shelves.isNotEmpty()) cache.feed.put(itemKey, tabId, shelves)
                 shelves.toFeedPage()
             }
         }

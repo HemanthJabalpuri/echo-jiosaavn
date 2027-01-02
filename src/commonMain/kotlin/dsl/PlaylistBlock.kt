@@ -8,7 +8,7 @@ import dev.brahmkshatriya.echo.models.toFeedPage
 import kotlinx.serialization.json.JsonObject
 import saavn.JioSaavnApi
 import saavn.JioSaavnParser
-import saavn.cache.PlaylistCache
+import saavn.JioSaavnCache
 import saavn.utils.getToken
 import saavn.utils.SessionState
 
@@ -17,7 +17,7 @@ private const val PLAYLIST_PAGE_SIZE = 50
 fun EchoScope.jioSaavnPlaylists(
     api: JioSaavnApi,
     parser: JioSaavnParser,
-    cache: PlaylistCache,
+    cache: JioSaavnCache,
     session: SessionState,
 ) {
     val settings = settings
@@ -25,8 +25,8 @@ fun EchoScope.jioSaavnPlaylists(
     suspend fun details(playlist: Playlist, page: Int = 1): JsonObject {
         val token = playlist.getToken()
         if (page == 1) {
-            cache.get(token)?.let { return it }
-            return api.playlist.getDetails(token, page = 1).also { cache.put(token, it) }
+            cache.playlist.get(token)?.let { return it }
+            return api.playlist.getDetails(token, page = 1).also { cache.playlist.put(token, it) }
         }
         return api.playlist.getDetails(token, page = page)
     }
@@ -58,8 +58,11 @@ fun EchoScope.jioSaavnPlaylists(
                 "trending" to "Trending",
             )
             page { tab, _ ->
+                val tabId = tab?.id ?: "artists"
+                val itemKey = "playlist:${playlist.id}"
+                cache.feed.get(itemKey, tabId)?.let { return@page it.toFeedPage() }
                 val shelves = mutableListOf<FeedItem>()
-                when (tab?.id ?: "artists") {
+                when (tabId) {
                     "artists" -> {
                         runCatching {
                             val response = details(playlist)          // page-1 cached getDetails
@@ -109,6 +112,7 @@ fun EchoScope.jioSaavnPlaylists(
                         }
                     }
                 }
+                if (shelves.isNotEmpty()) cache.feed.put(itemKey, tabId, shelves)
                 shelves.toFeedPage()
             }
         }

@@ -11,13 +11,13 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import saavn.JioSaavnApi
 import saavn.JioSaavnParser
-import saavn.cache.PlaylistCache
+import saavn.JioSaavnCache
 import saavn.utils.SessionState
 
 fun PlaylistEditScope.jioSaavnEditing(
     api: JioSaavnApi,
     parser: JioSaavnParser,
-    cache: PlaylistCache,
+    cache: JioSaavnCache,
     session: SessionState,
     settings: SettingsScope,
 ) {
@@ -62,7 +62,7 @@ fun PlaylistEditScope.jioSaavnEditing(
             val response = api.playlistEdit.delete(playlist.id, key)
             response.requireSuccess("playlist.delete")
         } finally {
-            cache.clear()
+            cache.playlist.clear()
         }
     }
 
@@ -71,7 +71,7 @@ fun PlaylistEditScope.jioSaavnEditing(
             val response = api.playlistEdit.rename(playlist.id, title)
             response.requireSuccess("playlist.rename")
         } finally {
-            cache.clear()
+            cache.playlist.clear()
         }
     }
 
@@ -81,7 +81,7 @@ fun PlaylistEditScope.jioSaavnEditing(
             val response = api.playlistEdit.add(playlist.id, encodeTracks(newTracks))
             response.requireSuccess("playlist.add")
         } finally {
-            cache.clear()
+            cache.playlist.clear()
         }
     }
 
@@ -92,7 +92,7 @@ fun PlaylistEditScope.jioSaavnEditing(
         try {
             pids.forEach { pid -> api.playlistEdit.remove(playlist.id, pid) }
         } finally {
-            cache.clear()
+            cache.playlist.clear()
         }
     }
 
@@ -110,7 +110,7 @@ fun PlaylistEditScope.jioSaavnEditing(
             val response = api.playlistEdit.save(playlist.id, n, encodeTracks(newOrder.take(n)))
             response.requireSuccess("playlist.save")
         } finally {
-            cache.clear()
+            cache.playlist.clear()
         }
     }
 
@@ -126,7 +126,7 @@ fun PlaylistEditScope.jioSaavnEditing(
                 if (isPrivate) "playlist.makePrivate" else "playlist.makePublic",
             )
         } finally {
-            cache.clear()
+            cache.playlist.clear()
         }
     }
 

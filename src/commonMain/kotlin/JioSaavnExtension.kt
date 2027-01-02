@@ -38,9 +38,7 @@ val jiosaavn = extension {
 
     val api = JioSaavnApi(http, log, accounts)
     val parser = JioSaavnParser()
-    val trackCache = TrackCache()
-    val albumCache = AlbumCache()
-    val playlistCache = PlaylistCache()
+    val cache = JioSaavnCache()
 
     val recentStore = LocalRecentStore(storage)
     val savedStore = LocalSavedStore(storage)
@@ -54,11 +52,11 @@ val jiosaavn = extension {
     val session = SessionState()
 
     jioSaavnSearch(api, parser, defaultLanguages)
-    jioSaavnTracks(api, parser, albumCache, trackCache)
-    jioSaavnAlbums(api, parser, albumCache)
+    jioSaavnTracks(api, parser, cache)
+    jioSaavnAlbums(api, parser, cache)
     jioSaavnRadio(api, parser)
     jioSaavnActions(savedStore, libraryState)
-    jioSaavnPlaylists(api, parser, playlistCache, session)
+    jioSaavnPlaylists(api, parser, cache, session)
     jioSaavnArtists(api, parser)
     jioSaavnFeeds(api, parser)
     jioSaavnHome(api, parser, defaultLanguages)

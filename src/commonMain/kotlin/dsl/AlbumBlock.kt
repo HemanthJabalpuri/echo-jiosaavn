@@ -3,7 +3,7 @@ package saavn.dsl
 import dev.brahmkshatriya.echo.dsl.EchoScope
 import saavn.JioSaavnApi
 import saavn.JioSaavnParser
-import saavn.cache.AlbumCache
+import saavn.JioSaavnCache
 import saavn.utils.Extras
 import saavn.utils.getToken
 import dev.brahmkshatriya.echo.models.Album
@@ -14,13 +14,13 @@ import kotlinx.serialization.json.JsonObject
 fun EchoScope.jioSaavnAlbums(
     api: JioSaavnApi,
     parser: JioSaavnParser,
-    cache: AlbumCache,
+    cache: JioSaavnCache,
 ) {
 
     suspend fun details(album: Album): JsonObject {
         val token = album.getToken()
-        log.info("JioSaavn: albumCache lookup token=$token hit=${cache.get(token) != null}")
-        return cache.get(token) ?: api.album.getDetails(token).also { cache.put(token, it) }
+        log.info("JioSaavn: albumCache lookup token=$token hit=${cache.album.get(token) != null}")
+        return cache.album.get(token) ?: api.album.getDetails(token).also { cache.album.put(token, it) }
     }
 
     albums {
@@ -42,9 +42,13 @@ fun EchoScope.jioSaavnAlbums(
                 "top_year" to "Top Albums of ${album.extras["year"].orEmpty()}",
                 "trending" to "Trending",
             )
+
             page { tab, _ ->
+                val tabId = tab?.id ?: "artists"
+                val itemKey = "album:${album.id}"
+                cache.feed.get(itemKey, tabId)?.let { return@page it.toFeedPage() }
                 val shelves = mutableListOf<FeedItem>()
-                when (tab?.id ?: "artists") {
+                when (tabId) {
                     "artists" -> {
                         val allArtists = parser.album.parseAllArtistsFromExtras(album.extras[Extras.ARTIST_MAP])
                         if (allArtists.isNotEmpty()) {
@@ -108,6 +112,7 @@ fun EchoScope.jioSaavnAlbums(
                         }
                     }
                 }
+                if (shelves.isNotEmpty()) cache.feed.put(itemKey, tabId, shelves)
                 shelves.toFeedPage()
             }
         }
