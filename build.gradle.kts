@@ -1,5 +1,5 @@
 plugins {
-    id("dev.brahmkshatriya.echo.wasm") version "1.1.1"
+    id("dev.brahmkshatriya.echo.wasm") version "1.2.0"
 }
 
 echoExtensionRepo {
@@ -9,7 +9,7 @@ echoExtensionRepo {
     minEchoVersion = "0.1.0"
     author("Hemanth")
     repoUrl = "https://github.com/HemanthJabalpuri/echo-jiosaavn"
-    license = "GPL-3.0"
+    license = "CC0-1.0"
 
     extension("jiosaavn") {
         name = "JioSaavn"

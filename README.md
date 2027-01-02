@@ -70,4 +70,4 @@ Requires JDK 21, Rust/Cargo, and a C toolchain (for the Wasm type pruner).
 
 ## License
 
-GPL-3.0
+CC0-1.0
