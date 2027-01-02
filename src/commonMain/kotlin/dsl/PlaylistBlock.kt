@@ -41,56 +41,74 @@ fun EchoScope.jioSaavnPlaylists(
             val page = cursor?.toIntOrNull() ?: 1
             val response = details(playlist, page)
             val tracks = parser.playlist.parsePlaylistTracks(response)
-            val next = if (tracks.size >= PLAYLIST_PAGE_SIZE) (page + 1).toString() else null
+            val total = playlist.trackCount?.toInt()
+            val next = when {
+                tracks.size < PLAYLIST_PAGE_SIZE -> null  // short page → done
+                total == null -> (page + 1).toString()  // no total → use the full-page heuristic
+                page * PLAYLIST_PAGE_SIZE < total -> (page + 1).toString()  // more count remains
+                else -> null  // reached the known total
+            }
             tracks.toFeedPage(nextCursor = next)
         }
 
         feed { playlist ->
-            page { _, _ ->
+            tabs(
+                "artists" to "Artists",
+                "related" to "Related Playlists",
+                "trending" to "Trending",
+            )
+            page { tab, _ ->
                 val shelves = mutableListOf<FeedItem>()
-
-                runCatching {
-                    val reco = parser.playlist.parsePlaylistResults(api.playlist.getPlaylistReco(playlist.id))
-                        .filter { it.id != playlist.id }
-                    if (reco.isNotEmpty()) {
-                        shelves += FeedItem.Section(
-                            id = "related_playlists",
-                            title = "Related Playlists",
-                            subtitle = "${reco.size} playlists",
-                            items = reco.map { FeedItem.Media(it) },
-                        )
+                when (tab?.id ?: "artists") {
+                    "artists" -> {
+                        runCatching {
+                            val response = details(playlist)          // page-1 cached getDetails
+                            val artists = parser.playlist.parsePlaylistArtists(response)
+                            if (artists.isNotEmpty()) {
+                                shelves += FeedItem.Section(
+                                    id = "playlist_artists",
+                                    title = "Artists",
+                                    subtitle = "${artists.size} artists",
+                                    items = artists.map { FeedItem.Media(it) },
+                                )
+                            }
+                        }
                     }
-                }
-
-                runCatching {
-                    val language = parser.playlist.parseTrendingLanguage(details(playlist))
-                    if (!language.isNullOrBlank()) {
-                        val trending = parser.playlist.parsePlaylistResults(api.home.getTrending("playlist", language))
-                            .filter { it.id != playlist.id }
-                        if (trending.isNotEmpty()) {
-                            shelves += FeedItem.Section(
-                                id = "trending_albums",
-                                title = "Trending Albums",
-                                subtitle = "${trending.size} albums",
-                                items = trending.map { FeedItem.Media(it) },
-                            )
+                    "related" -> {
+                        runCatching {
+                            val reco = parser.playlist.parsePlaylistResults(
+                                api.playlist.getPlaylistReco(playlist.id)
+                            ).filter { it.id != playlist.id }
+                            if (reco.isNotEmpty()) {
+                                shelves += FeedItem.Section(
+                                    id = "related_playlists",
+                                    title = "Related Playlists",
+                                    subtitle = "${reco.size} playlists",
+                                    items = reco.map { FeedItem.Media(it) },
+                                )
+                            }
+                        }
+                    }
+                    "trending" -> {
+                        runCatching {
+                            val response = details(playlist)
+                            val language = parser.playlist.parseTrendingLanguage(response)
+                            if (!language.isNullOrBlank()) {
+                                val trending = parser.playlist.parsePlaylistResults(
+                                    api.home.getTrending("playlist", language)
+                                ).filter { it.id != playlist.id }
+                                if (trending.isNotEmpty()) {
+                                    shelves += FeedItem.Section(
+                                        id = "trending_playlists",
+                                        title = "Trending Playlists",
+                                        subtitle = "${trending.size} playlists",
+                                        items = trending.map { FeedItem.Media(it) },
+                                    )
+                                }
+                            }
                         }
                     }
                 }
-
-                runCatching {
-                    val response = details(playlist)   // page-1 cache hit if load ran
-                    val artists = parser.playlist.parsePlaylistArtists(response)
-                    if (artists.isNotEmpty()) {
-                        shelves += FeedItem.Section(
-                            id = "playlist_artists",
-                            title = "Artists",
-                            subtitle = "${artists.size} artists",
-                            items = artists.map { FeedItem.Media(it) },
-                        )
-                    }
-                }
-
                 shelves.toFeedPage()
             }
         }

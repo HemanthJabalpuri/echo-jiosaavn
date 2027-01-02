@@ -37,59 +37,68 @@ fun EchoScope.jioSaavnTracks(
         }
 
         feed { track ->
-            page { _, _ ->
+            tabs(
+                "artists" to "All Artists",
+                "similar" to "Similar Tracks",
+                "album" to "More from Album",
+            )
+            page { tab, _ ->
                 val shelves = mutableListOf<FeedItem>()
-
-                // ---- Other Artists ----
-                val otherArtists = parser.track.parseOtherArtistsFromExtras(
-                    track.extras[Extras.ARTIST_MAP]
-                )
-                if (otherArtists.isNotEmpty()) {
-                    shelves += FeedItem.Section(
-                        id = "other_artists",
-                        title = "Other Artists",
-                        subtitle = "${otherArtists.size} artists",
-                        items = otherArtists.map { FeedItem.Media(it) },
-                    )
-                }
-
-                // ---- Similar Tracks (radio) ----
-                runCatching {
-                    val stationId = api.radio.createSongStation(track.id).let(parser.radio::parseStationId)
-                    if (stationId != null) {
-                        val resp = api.radio.getSongSuggestions(stationId, limit = 20)
-                        val songs = parser.radio.parseSongSuggestions(resp)
-                            .filter { it.id != track.id }
-                        if (songs.isNotEmpty()) {
+                when (tab?.id ?: "artists") {
+                    "artists" -> {
+                        val artists = parser.track.parseAllArtistsFromExtras(track.extras[Extras.ARTIST_MAP])
+                        if (artists.isNotEmpty()) {
                             shelves += FeedItem.Section(
-                                id = "similar_tracks",
-                                title = "Similar Tracks",
-                                subtitle = "You might also like",
-                                items = songs.map { FeedItem.Media(it) },
+                                id = "artists",
+                                title = "Artists",
+                                subtitle = "${artists.size} artists",
+                                items = artists.map { FeedItem.Media(it) },
                             )
                         }
                     }
-                }
 
-                // ---- More from Album ----
-                val album = track.album
-                if (album != null) {
-                    runCatching {
-                        val token = album.getToken()
-                        val response = albumCache.get(token) ?: api.album.getDetails(token).also { albumCache.put(token, it) }
-                        val otherTracks = parser.album.parseAlbumTracks(response)
-                            .filter { it.id != track.id }
-                        if (otherTracks.isNotEmpty()) {
-                            shelves += FeedItem.Section(
-                                id = "more_from_album",
-                                title = "More from ${album.title}",
-                                subtitle = "${otherTracks.size} tracks",
-                                items = otherTracks.map { FeedItem.Media(it) },
-                            )
+                    "similar" -> {
+                        runCatching {
+                            val stationId = parser.radio.parseStationId(api.radio.createSongStation(track.id))
+                            if (stationId != null) {
+                                val songs = parser.radio.parseSongSuggestions(
+                                    api.radio.getSongSuggestions(stationId, limit = 20)
+                                ).filter { it.id != track.id }
+                                if (songs.isNotEmpty()) {
+                                    shelves += FeedItem.Section(
+                                        id = "similar_tracks",
+                                        title = "Similar Tracks",
+                                        subtitle = "You might also like",
+                                        items = songs.map { FeedItem.Media(it) },
+                                        //layout = SectionLayout.Vertical,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    "album" -> {
+                        val album = track.album
+                        if (album != null) {
+                            runCatching {
+                                val token = album.getToken()
+                                val response = albumCache.get(token)
+                                    ?: api.album.getDetails(token).also { albumCache.put(token, it) }
+                                val otherTracks = parser.album.parseAlbumTracks(response)
+                                    .filter { it.id != track.id }
+                                if (otherTracks.isNotEmpty()) {
+                                    shelves += FeedItem.Section(
+                                        id = "more_from_album",
+                                        title = "More from ${album.title}",
+                                        subtitle = "${otherTracks.size} tracks",
+                                        items = otherTracks.map { FeedItem.Media(it) },
+                                        //layout = SectionLayout.Vertical,
+                                    )
+                                }
+                            }
                         }
                     }
                 }
-
                 shelves.toFeedPage()
             }
         }

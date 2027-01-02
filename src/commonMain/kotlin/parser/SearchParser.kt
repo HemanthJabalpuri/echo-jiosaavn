@@ -30,7 +30,7 @@ class SearchParser : BaseParser() {
     )
 
     fun parseTopSearches(response: JsonObject): List<MediaItem> =
-        response.arr("results")?.objects()?.mapNotNull(::parseSearchItem) ?: emptyList()
+        response.objs("results").mapNotNull(::parseSearchItem)
 
     private fun parseSection(element: JsonElement?): List<MediaItem> {
         val data = element?.asObjectOrNull()?.arr("data") ?: return emptyList()

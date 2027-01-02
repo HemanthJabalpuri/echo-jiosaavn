@@ -84,13 +84,13 @@ class TrackParser : BaseParser() {
     }
 
     fun parseSongSearchResults(obj: JsonObject): List<Track> = try {
-        obj.arr("results")?.objects()?.mapNotNull(::parseSongToTrack) ?: emptyList()
+        obj.objs("results").mapNotNull(::parseSongToTrack)
     } catch (e: Exception) {
         emptyList()
     }
 
     fun parseSongDetails(obj: JsonObject): List<Track> = try {
-        obj.arr("songs")?.objects()?.mapNotNull(::parseSongToTrack) ?: emptyList()
+        obj.objs("songs").mapNotNull(::parseSongToTrack)
     } catch (e: Exception) {
         emptyList()
     }

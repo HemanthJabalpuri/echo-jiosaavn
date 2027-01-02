@@ -53,7 +53,6 @@ fun EchoScope.jioSaavnSearch(
 
         feed { query ->
             tabs(
-                "all" to "All",
                 "songs" to "Songs",
                 "albums" to "Albums",
                 "artists" to "Artists",
@@ -80,14 +79,6 @@ fun EchoScope.jioSaavnSearch(
                 val page = cursor?.toIntOrNull() ?: 1
 
                 when (tab?.id) {
-                    "songs" -> {
-                        val tracks = parser.track.parseSongSearchResults(
-                            api.track.search(query, page, TAB_LIMIT)
-                        )
-                        val next = if (tracks.size >= TAB_LIMIT) (page + 1).toString() else null
-                        tracks.map { FeedItem.Media(it) }.toFeedPage(nextCursor = next)
-                    }
-
                     "albums" -> {
                         val albums = parser.album.parseAlbumResults(
                             api.album.search(query, page, TAB_LIMIT)
@@ -112,75 +103,17 @@ fun EchoScope.jioSaavnSearch(
                         artists.map { FeedItem.Media(it) }.toFeedPage(nextCursor = next)
                     }
 
-                    else -> allSearch(query, api, parser)
+                    else -> {
+                        val tracks = parser.track.parseSongSearchResults(
+                            api.track.search(query, page, TAB_LIMIT)
+                        )
+                        val next = if (tracks.size >= TAB_LIMIT) (page + 1).toString() else null
+                        tracks.map { FeedItem.Media(it) }.toFeedPage(nextCursor = next)
+                    }
                 }
             }
         }
     }
-}
-
-private suspend fun allSearch(
-    query: String,
-    api: JioSaavnApi,
-    parser: JioSaavnParser
-): FeedPage<FeedItem> = coroutineScope {
-    val songsDeferred = async {
-        runCatching {
-            parser.track.parseSongSearchResults(api.track.search(query, 1, ALL_LIMIT))
-        }.getOrElse { emptyList() }
-    }
-    val albumsDeferred = async {
-        runCatching {
-            parser.album.parseAlbumResults(api.album.search(query, 1, ALL_LIMIT))
-        }.getOrElse { emptyList() }
-    }
-    val playlistsDeferred = async {
-        runCatching {
-            parser.playlist.parsePlaylistResults(api.playlist.search(query, 1, ALL_LIMIT))
-        }.getOrElse { emptyList() }
-    }
-    val artistsDeferred = async {
-        runCatching {
-            parser.artist.parseArtistSearchResults(api.artist.search(query, 1, ALL_LIMIT))
-        }.getOrElse { emptyList() }
-    }
-
-    val songs = songsDeferred.await()
-    val albums = albumsDeferred.await()
-    val playlists = playlistsDeferred.await()
-    val artists = artistsDeferred.await()
-
-    val shelves = mutableListOf<FeedItem>()
-    if (songs.isNotEmpty()) {
-        shelves += FeedItem.Section(
-            id = "search_songs",
-            title = "Songs",
-            items = songs.map { FeedItem.Media(it) },
-        )
-    }
-    if (albums.isNotEmpty()) {
-        shelves += FeedItem.Section(
-            id = "search_albums",
-            title = "Albums",
-            items = albums.map { FeedItem.Media(it) },
-        )
-    }
-    if (playlists.isNotEmpty()) {
-        shelves += FeedItem.Section(
-            id = "search_playlists",
-            title = "Playlists",
-            items = playlists.map { FeedItem.Media(it) },
-        )
-    }
-    if (artists.isNotEmpty()) {
-        shelves += FeedItem.Section(
-            id = "search_artists",
-            title = "Artists",
-            items = artists.map { FeedItem.Media(it) },
-        )
-    }
-
-    shelves.toFeedPage()
 }
 
 private suspend fun detectUrl(

@@ -75,16 +75,16 @@ class TrackParserTest {
           "artists": [
             { "id": "111", "name": "Nova", "role": "singer", "perma_url": "u1" },
             { "id": "111", "name": "Nova", "role": "music",  "perma_url": "u1" },
-            { "id": "222", "name": "Echo", "role": "lyrics", "perma_url": "u2" }
+            { "id": "222", "name": "Echo", "role": "lyricist", "perma_url": "u2" }
           ]
         }
         """.trimIndent()).jsonObject
         val artists = (object : BaseParser() {}).parseAllArtists(artistMap)
         assertEquals(2, artists.size)
         val nova = artists.first { it.id == "111" }
-        assertEquals("singer, music", nova.subtitle)
+        assertEquals("Singer, Music", nova.subtitle)
         val echo = artists.first { it.id == "222" }
-        assertEquals("lyrics", echo.subtitle)
+        assertEquals("Lyricist", echo.subtitle)
     }
 
 }

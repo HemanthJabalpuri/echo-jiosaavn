@@ -15,27 +15,25 @@ class ArtistParser(
     fun parseArtistToArtist(obj: JsonObject): Artist? = parseArtistFromJson(obj)
 
     fun parseArtistTopSongs(obj: JsonObject): List<Track> =
-        obj.arr("topSongs")?.objects()?.mapNotNull(trackParser::parseSongToTrack) ?: emptyList()
+        obj.objs("topSongs").mapNotNull(trackParser::parseSongToTrack)
 
     fun parseArtistTopAlbums(obj: JsonObject): List<Album> =
-        obj.arr("topAlbums")?.objects()?.mapNotNull(albumParser::parseAlbumToAlbum) ?: emptyList()
+        obj.objs("topAlbums").mapNotNull(albumParser::parseAlbumToAlbum)
 
     fun parseArtistSingles(obj: JsonObject): List<Album> =
-        obj.arr("singles")?.objects()?.mapNotNull(albumParser::parseAlbumToAlbum) ?: emptyList()
+        obj.objs("singles").mapNotNull(albumParser::parseAlbumToAlbum)
 
     fun parseArtistDedicatedPlaylists(obj: JsonObject): List<Playlist> =
-        obj.arr("dedicated_artist_playlist")?.objects()?.mapNotNull(playlistParser::parsePlaylistToPlaylist)
-            ?: emptyList()
+        obj.objs("dedicated_artist_playlist").mapNotNull(playlistParser::parsePlaylistToPlaylist)
 
     fun parseArtistFeaturedPlaylists(obj: JsonObject): List<Playlist> =
-        obj.arr("featured_artist_playlist")?.objects()?.mapNotNull(playlistParser::parsePlaylistToPlaylist)
-            ?: emptyList()
+        obj.objs("featured_artist_playlist").mapNotNull(playlistParser::parsePlaylistToPlaylist)
 
     fun parseArtistSimilarArtists(obj: JsonObject): List<Artist> =
-        obj.arr("similarArtists")?.objects()?.mapNotNull(::parseArtistToArtist) ?: emptyList()
+        obj.objs("similarArtists").mapNotNull(::parseArtistToArtist)
 
     fun parseArtistSearchResults(obj: JsonObject): List<Artist> =
-        obj.arr("results")?.objects()?.mapNotNull(::parseArtistToArtist) ?: emptyList()
+        obj.objs("results").mapNotNull(::parseArtistToArtist)
 
     fun parseArtistDetails(obj: JsonObject): Artist? = try {
         parseArtistToArtist(obj)
@@ -44,14 +42,12 @@ class ArtistParser(
     }
 
     fun parseArtistMoreSongs(obj: JsonObject): List<Track> =
-        obj.obj("topSongs")?.arr("songs")?.objects()?.mapNotNull(trackParser::parseSongToTrack)
-            ?: emptyList()
+        obj.obj("topSongs")?.objs("songs")?.mapNotNull(trackParser::parseSongToTrack).orEmpty()
 
     fun parseArtistMoreAlbums(obj: JsonObject): List<Album> =
-        obj.obj("topAlbums")?.arr("albums")?.objects()?.mapNotNull(albumParser::parseAlbumToAlbum)
-            ?: emptyList()
+        obj.obj("topAlbums")?.objs("albums")?.mapNotNull(albumParser::parseAlbumToAlbum).orEmpty()
 
     fun parseTopArtists(response: JsonObject): List<Artist> =
-        response.arr("top_artists")?.objects()?.mapNotNull(::parseArtistToArtist) ?: emptyList()
+        response.objs("top_artists").mapNotNull(::parseArtistToArtist)
 
 }

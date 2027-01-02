@@ -29,9 +29,6 @@ open class BaseParser {
     fun JsonObject.long(key: String): Long? =
         str(key)?.toLongOrNull()
 
-    fun JsonObject.bool(key: String): Boolean? =
-        str(key)?.toBooleanStrictOrNull()
-
     fun JsonObject.obj(key: String): JsonObject? =
         this[key] as? JsonObject
 
@@ -50,14 +47,22 @@ open class BaseParser {
 
     // ---- Shared HTML parsing ----------------------------------
 
-    protected fun decodeHtml(input: String): String =
-        input
-            .replace("&amp;", "&")
-            .replace("&lt;", "<")
-            .replace("&gt;", ">")
-            .replace("&quot;", "\"")
-            .replace("&#39;", "'")
-            .replace("&apos;", "'")
+    protected fun decodeHtml(input: String): String {
+        var current = input
+        var last: String
+        do {
+            last = current
+            current = last
+                .replace("&amp;", "&")
+                .replace("&#039;", "'")
+                .replace("&#39;", "'")
+                .replace("&apos;", "'")
+                .replace("&quot;", "\"")
+                .replace("&lt;", "<")
+                .replace("&gt;", ">")
+        } while (current != last)
+        return current
+    }
 
     // ---- Shared artist parsing ------------------------------------------
 
@@ -122,24 +127,10 @@ open class BaseParser {
     /** All artists: primary + featured + artists, deduped with merged roles. */
     fun parseAllArtists(artistMap: JsonObject?): List<Artist> {
         if (artistMap == null) return emptyList()
-        val primary = artistMap.arr("primary_artists")?.objects() ?: emptyList()
-        val featured = artistMap.arr("featured_artists")?.objects() ?: emptyList()
-        val all = artistMap.arr("artists")?.objects() ?: emptyList()
+        val primary = artistMap.objs("primary_artists")
+        val featured = artistMap.objs("featured_artists")
+        val all = artistMap.objs("artists")
         return parseArtistEntries(primary + featured + all)
-    }
-
-    /** Non-primary artists (`artists` minus those already in `primary_artists`). */
-    fun parseOtherArtists(artistMap: JsonObject?): List<Artist> {
-        if (artistMap == null) return emptyList()
-        val primaryIds = artistMap.arr("primary_artists")
-            ?.objects()
-            ?.mapNotNull { it.str("id") }
-            ?.toSet()
-            ?: emptySet()
-        val all = artistMap.arr("artists") ?: return emptyList()
-        return parseArtistEntries(
-            all.objects().filterNot { it.str("id") in primaryIds }
-        )
     }
 
     /** Re-parse a serialized `artistMap` string stashed in `Track.extras`. */
@@ -147,16 +138,6 @@ open class BaseParser {
         if (artistMapJson.isNullOrBlank()) return emptyList()
         return try {
             parseAllArtists(json.parseToJsonElement(artistMapJson).jsonObject)
-        } catch (e: Exception) {
-            emptyList()
-        }
-    }
-
-    /** Reconstruct "other artists" from a serialized `artistMap` string. */
-    fun parseOtherArtistsFromExtras(artistMapJson: String?): List<Artist> {
-        if (artistMapJson.isNullOrBlank()) return emptyList()
-        return try {
-            parseOtherArtists(json.parseToJsonElement(artistMapJson).jsonObject)
         } catch (e: Exception) {
             emptyList()
         }

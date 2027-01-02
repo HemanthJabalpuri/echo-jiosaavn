@@ -43,10 +43,10 @@ class AlbumParser(
     }
 
     fun parseAlbumTracks(obj: JsonObject): List<Track> =
-        obj.arr("list")?.objects()?.mapNotNull(trackParser::parseSongToTrack) ?: emptyList()
+        obj.objs("list").mapNotNull(trackParser::parseSongToTrack)
 
     fun parseAlbumResults(response: JsonObject): List<Album> =
-        response.arr("results")?.objects()?.mapNotNull(::parseAlbumToAlbum) ?: emptyList()
+        response.objs("results").mapNotNull(::parseAlbumToAlbum)
 
     fun parseAlbumDetails(obj: JsonObject): Album? = try {
         parseAlbumToAlbum(obj)

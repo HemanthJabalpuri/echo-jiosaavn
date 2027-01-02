@@ -43,7 +43,7 @@ class PlaylistParser(
     }
 
     fun parsePlaylistResults(obj: JsonObject): List<Playlist> =
-        obj.arr("results")?.objects()?.mapNotNull(::parsePlaylistToPlaylist) ?: emptyList()
+        obj.objs("results").mapNotNull(::parsePlaylistToPlaylist)
 
     fun parsePlaylistDetails(obj: JsonObject): Playlist? = try {
         parsePlaylistToPlaylist(obj)
