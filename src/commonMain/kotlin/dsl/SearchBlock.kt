@@ -3,6 +3,7 @@ package saavn.dsl
 import dev.brahmkshatriya.echo.dsl.EchoScope
 import dev.brahmkshatriya.echo.dsl.SettingProperty
 import dev.brahmkshatriya.echo.models.FeedItem
+import dev.brahmkshatriya.echo.models.FeedPage
 import dev.brahmkshatriya.echo.models.toFeedPage
 import dev.brahmkshatriya.echo.models.MediaItem
 import dev.brahmkshatriya.echo.models.QuickSearchItem
@@ -70,7 +71,7 @@ fun EchoScope.jioSaavnSearch(
                             FeedItem.Section(
                                 id = "top_artists",
                                 title = "Top Artists",
-                                items = topArtists,
+                                items = topArtists.map { FeedItem.Media(it) },
                             )
                         ).toFeedPage()
                     }
@@ -122,7 +123,7 @@ private suspend fun allSearch(
     query: String,
     api: JioSaavnApi,
     parser: JioSaavnParser
-): dev.brahmkshatriya.echo.models.FeedPage<FeedItem> = coroutineScope {
+): FeedPage<FeedItem> = coroutineScope {
     val songsDeferred = async {
         runCatching {
             parser.track.parseSongSearchResults(api.track.search(query, 1, ALL_LIMIT))
@@ -154,28 +155,28 @@ private suspend fun allSearch(
         shelves += FeedItem.Section(
             id = "search_songs",
             title = "Songs",
-            items = songs,
+            items = songs.map { FeedItem.Media(it) },
         )
     }
     if (albums.isNotEmpty()) {
         shelves += FeedItem.Section(
             id = "search_albums",
             title = "Albums",
-            items = albums,
+            items = albums.map { FeedItem.Media(it) },
         )
     }
     if (playlists.isNotEmpty()) {
         shelves += FeedItem.Section(
             id = "search_playlists",
             title = "Playlists",
-            items = playlists,
+            items = playlists.map { FeedItem.Media(it) },
         )
     }
     if (artists.isNotEmpty()) {
         shelves += FeedItem.Section(
             id = "search_artists",
             title = "Artists",
-            items = artists,
+            items = artists.map { FeedItem.Media(it) },
         )
     }
 

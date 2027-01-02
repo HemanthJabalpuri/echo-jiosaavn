@@ -20,8 +20,7 @@ fun EchoScope.jioSaavnPlaylists(
     cache: PlaylistCache,
     session: SessionState,
 ) {
-    val logger = log
-    val setting = settings
+    val settings = settings
 
     suspend fun details(playlist: Playlist, page: Int = 1): JsonObject {
         val token = playlist.getToken()
@@ -58,7 +57,7 @@ fun EchoScope.jioSaavnPlaylists(
                             id = "related_playlists",
                             title = "Related Playlists",
                             subtitle = "${reco.size} playlists",
-                            items = reco,
+                            items = reco.map { FeedItem.Media(it) },
                         )
                     }
                 }
@@ -73,7 +72,7 @@ fun EchoScope.jioSaavnPlaylists(
                                 id = "trending_albums",
                                 title = "Trending Albums",
                                 subtitle = "${trending.size} albums",
-                                items = trending,
+                                items = trending.map { FeedItem.Media(it) },
                             )
                         }
                     }
@@ -87,7 +86,7 @@ fun EchoScope.jioSaavnPlaylists(
                             id = "playlist_artists",
                             title = "Artists",
                             subtitle = "${artists.size} artists",
-                            items = artists,
+                            items = artists.map { FeedItem.Media(it) },
                         )
                     }
                 }
@@ -97,7 +96,7 @@ fun EchoScope.jioSaavnPlaylists(
         }
 
         editing {
-            jioSaavnEditing(api, parser, cache, session, setting, logger)
+            jioSaavnEditing(api, parser, cache, session, settings)
         }
     }
 }

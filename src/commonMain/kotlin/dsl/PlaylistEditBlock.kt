@@ -1,6 +1,5 @@
 package saavn.dsl
 
-import dev.brahmkshatriya.echo.dsl.EchoLogger
 import dev.brahmkshatriya.echo.dsl.PlaylistEditScope
 import dev.brahmkshatriya.echo.dsl.SettingsScope
 import dev.brahmkshatriya.echo.models.EchoError
@@ -21,7 +20,6 @@ fun PlaylistEditScope.jioSaavnEditing(
     cache: PlaylistCache,
     session: SessionState,
     settings: SettingsScope,
-    logger: EchoLogger,
 ) {
     val xRequestKey by settings.text(
         key = "x_request_key",
@@ -46,7 +44,7 @@ fun PlaylistEditScope.jioSaavnEditing(
 
     create { title, description ->
         if (description != null && description.isNotBlank()) {
-            logger.warn("JioSaavn: playlist descriptions are not supported — ignoring")
+            log.warn("JioSaavn: playlist descriptions are not supported — ignoring")
         }
         val response = api.playlistEdit.create(name = title, contents = "", share = true)
         response.requireSuccess("playlist.create")

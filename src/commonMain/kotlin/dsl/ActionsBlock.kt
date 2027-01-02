@@ -12,9 +12,6 @@ fun EchoScope.jioSaavnActions(
     savedStore: LocalSavedStore,
     libraryState: LibraryState,
 ) {
-    val logger = log
-    val accounts = accounts
-
     actions {
         share { item -> item.extras[Extras.PERMA_URL].orEmpty() }
 
@@ -22,7 +19,7 @@ fun EchoScope.jioSaavnActions(
             check { item -> savedStore.contains(item) }
             set { item, saved ->
                 runCatching { if (saved) savedStore.save(item) else savedStore.remove(item) }
-                    .onFailure { logger.warn("JioSaavn: save toggle failed: ${it.message}") }
+                    .onFailure { log.warn("JioSaavn: save toggle failed: ${it.message}") }
             }
         }
 
@@ -31,7 +28,7 @@ fun EchoScope.jioSaavnActions(
             set { item, liked ->
                 if (accounts.current() == null) throw EchoError.LoginRequired.asException()
                 runCatching { libraryState.set(item, liked) }
-                    .onFailure { logger.warn("JioSaavn: like toggle failed: ${it.message}") }
+                    .onFailure { log.warn("JioSaavn: like toggle failed: ${it.message}") }
             }
         }
 
@@ -40,7 +37,7 @@ fun EchoScope.jioSaavnActions(
             set { item, following ->
                 if (accounts.current() == null) throw EchoError.LoginRequired.asException()
                 runCatching { libraryState.set(item, following) }
-                    .onFailure { logger.warn("JioSaavn: follow toggle failed: ${it.message}") }
+                    .onFailure { log.warn("JioSaavn: follow toggle failed: ${it.message}") }
             }
         }
     }

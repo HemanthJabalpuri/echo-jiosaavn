@@ -43,7 +43,7 @@ fun EchoScope.jioSaavnAlbums(
                         id = "all_artists",
                         title = "Artists",
                         subtitle = "${allArtists.size} artists",
-                        items = allArtists,
+                        items = allArtists.map { FeedItem.Media(it) },
                     )
                 }
 
@@ -55,7 +55,7 @@ fun EchoScope.jioSaavnAlbums(
                             id = "you_might_like",
                             title = "You Might Like",
                             subtitle = "${reco.size} albums",
-                            items = reco,
+                            items = reco.map { FeedItem.Media(it) },
                         )
                     }
                 }
@@ -70,7 +70,7 @@ fun EchoScope.jioSaavnAlbums(
                                 id = "trending_albums",
                                 title = "Trending Albums",
                                 subtitle = "${trending.size} albums",
-                                items = trending,
+                                items = trending.map { FeedItem.Media(it) },
                             )
                         }
                     }
@@ -88,7 +88,7 @@ fun EchoScope.jioSaavnAlbums(
                                 id = "top_albums_year",
                                 title = "Top Albums of $year",
                                 subtitle = "${sameYear.size} albums",
-                                items = sameYear,
+                                items = sameYear.map { FeedItem.Media(it) },
                             )
                         }
                     }

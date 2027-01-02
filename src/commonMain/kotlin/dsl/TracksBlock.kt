@@ -49,7 +49,7 @@ fun EchoScope.jioSaavnTracks(
                         id = "other_artists",
                         title = "Other Artists",
                         subtitle = "${otherArtists.size} artists",
-                        items = otherArtists,
+                        items = otherArtists.map { FeedItem.Media(it) },
                     )
                 }
 
@@ -61,11 +61,11 @@ fun EchoScope.jioSaavnTracks(
                         val songs = parser.radio.parseSongSuggestions(resp)
                             .filter { it.id != track.id }
                         if (songs.isNotEmpty()) {
-                            shelves += FeedItem.TrackList(
+                            shelves += FeedItem.Section(
                                 id = "similar_tracks",
                                 title = "Similar Tracks",
                                 subtitle = "You might also like",
-                                tracks = songs,
+                                items = songs.map { FeedItem.Media(it) },
                             )
                         }
                     }
@@ -80,11 +80,11 @@ fun EchoScope.jioSaavnTracks(
                         val otherTracks = parser.album.parseAlbumTracks(response)
                             .filter { it.id != track.id }
                         if (otherTracks.isNotEmpty()) {
-                            shelves += FeedItem.TrackList(
+                            shelves += FeedItem.Section(
                                 id = "more_from_album",
                                 title = "More from ${album.title}",
                                 subtitle = "${otherTracks.size} tracks",
-                                tracks = otherTracks,
+                                items = otherTracks.map { FeedItem.Media(it) },
                             )
                         }
                     }

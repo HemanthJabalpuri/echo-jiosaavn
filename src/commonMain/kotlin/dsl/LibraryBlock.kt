@@ -3,7 +3,13 @@ package saavn.dsl
 import dev.brahmkshatriya.echo.dsl.EchoScope
 import dev.brahmkshatriya.echo.models.FeedRef
 import dev.brahmkshatriya.echo.models.FeedItem
+import dev.brahmkshatriya.echo.models.FeedPage
 import dev.brahmkshatriya.echo.models.toFeedPage
+import dev.brahmkshatriya.echo.models.toSection
+import dev.brahmkshatriya.echo.models.Album
+import dev.brahmkshatriya.echo.models.Artist
+import dev.brahmkshatriya.echo.models.Playlist
+import dev.brahmkshatriya.echo.models.Track
 import saavn.JioSaavnApi
 import saavn.JioSaavnParser
 import saavn.cache.LibraryState
@@ -17,8 +23,6 @@ fun EchoScope.jioSaavnLibrary(
     savedStore: LocalSavedStore,
     libraryState: LibraryState,
 ) {
-    val accounts = accounts
-
     library {
         feed {
             tabs("local" to "Local", "jiosaavn" to "JioSaavn")
@@ -39,23 +43,31 @@ fun EchoScope.jioSaavnLibrary(
 private suspend fun buildLocalShelves(
     recentStore: LocalRecentStore,
     savedStore: LocalSavedStore,
-): dev.brahmkshatriya.echo.models.FeedPage<FeedItem> {
+): FeedPage<FeedItem> {
     val shelves = mutableListOf<FeedItem>()
     val recent = recentStore.tracks
     if (recent.isNotEmpty()) {
-        shelves += FeedItem.TrackList(id = "recently_played", title = "Recently Played", tracks = recent)
+        shelves += recent.toSection(id = "recently_played", title = "Recently Played")
     }
-    if (savedStore.tracks.isNotEmpty()) {
-        shelves += FeedItem.TrackList(id = "saved_tracks", title = "Saved Tracks", tracks = savedStore.tracks)
+
+    val tracks = savedStore.tracks
+    if (tracks.isNotEmpty()) {
+        shelves += tracks.toSection(id = "saved_tracks", title = "Saved Tracks")
     }
-    if (savedStore.albums.isNotEmpty()) {
-        shelves += FeedItem.Section(id = "saved_albums", title = "Saved Albums", items = savedStore.albums)
+
+    val albums = savedStore.albums
+    if (albums.isNotEmpty()) {
+        shelves += albums.toSection(id = "saved_albums", title = "Saved Albums")
     }
-    if (savedStore.artists.isNotEmpty()) {
-        shelves += FeedItem.Section(id = "saved_artists", title = "Saved Artists", items = savedStore.artists)
+
+    val artists = savedStore.artists
+    if (artists.isNotEmpty()) {
+        shelves += artists.toSection(id = "saved_artists", title = "Saved Artists")
     }
-    if (savedStore.playlists.isNotEmpty()) {
-        shelves += FeedItem.Section(id = "saved_playlists", title = "Saved Playlists", items = savedStore.playlists)
+
+    val playlists = savedStore.playlists
+    if (playlists.isNotEmpty()) {
+        shelves += playlists.toSection(id = "saved_playlists", title = "Saved Playlists")
     }
     return shelves.toFeedPage()
 }
@@ -64,7 +76,7 @@ private suspend fun buildJioSaavnShelves(
     api: JioSaavnApi,
     parser: JioSaavnParser,
     libraryState: LibraryState,
-): dev.brahmkshatriya.echo.models.FeedPage<FeedItem> {
+): FeedPage<FeedItem> {
     val library = runCatching { api.library.getAll() }.getOrNull()
         ?: return emptyList<FeedItem>().toFeedPage()
     libraryState.updateFrom(library)
@@ -75,11 +87,11 @@ private suspend fun buildJioSaavnShelves(
     if (songIds.isNotEmpty()) {
         val preview = fetchLibrarySongs(api, parser, songIds.take(n))
         if (preview.isNotEmpty()) {
-            shelves += FeedItem.TrackList(
+            shelves += FeedItem.Section(
                 id = "saavn_liked_tracks",
                 title = "Liked Songs",
                 subtitle = "${songIds.size} items",
-                tracks = preview,
+                items = preview.map { FeedItem.Media(it) },
                 more = if (songIds.size > n) FeedRef(
                     id = "library_more:song", title = "Liked Songs",
                 ) else null,
@@ -94,7 +106,7 @@ private suspend fun buildJioSaavnShelves(
                 id = "saavn_liked_albums",
                 title = "Liked Albums",
                 subtitle = "${albumIds.size} items",
-                items = preview,
+                items = preview.map { FeedItem.Media(it) },
                 more = if (albumIds.size > n) FeedRef(
                     id = "library_more:album", title = "Liked Albums",
                 ) else null,
@@ -109,7 +121,7 @@ private suspend fun buildJioSaavnShelves(
                 id = "saavn_followed_artists",
                 title = "Followed Artists",
                 subtitle = "${artistIds.size} items",
-                items = preview,
+                items = preview.map { FeedItem.Media(it) },
                 more = if (artistIds.size > n) FeedRef(
                     id = "library_more:artist", title = "Followed Artists",
                 ) else null,
@@ -124,7 +136,7 @@ private suspend fun buildJioSaavnShelves(
                 id = "saavn_playlists",
                 title = "Playlists",
                 subtitle = "${playlistIds.size} items",
-                items = preview,
+                items = preview.map { FeedItem.Media(it) },
                 more = if (playlistIds.size > n) FeedRef(
                     id = "library_more:playlist", title = "Playlists",
                 ) else null,
@@ -132,4 +144,33 @@ private suspend fun buildJioSaavnShelves(
         }
     }
     return shelves.toFeedPage()
+}
+
+internal const val LIBRARY_BATCH_SIZE = 50
+
+internal suspend fun fetchLibrarySongs(api: JioSaavnApi, parser: JioSaavnParser, ids: List<String>): List<Track> =
+    runCatching { parser.track.parseSongDetails(api.library.getDetails(ids, "song", ids.size)) }
+        .getOrElse { emptyList() }
+
+internal suspend fun fetchLibraryAlbums(api: JioSaavnApi, parser: JioSaavnParser, ids: List<String>): List<Album> =
+    runCatching { parser.album.parseAlbumResults(api.library.getDetails(ids, "album", ids.size)) }
+        .getOrElse { emptyList() }
+
+internal suspend fun fetchLibraryArtists(api: JioSaavnApi, parser: JioSaavnParser, ids: List<String>): List<Artist> =
+    runCatching { parser.artist.parseArtistSearchResults(api.library.getDetails(ids, "artist", ids.size)) }
+        .getOrElse { emptyList() }
+
+internal suspend fun fetchLibraryPlaylists(api: JioSaavnApi, parser: JioSaavnParser, ids: List<String>): List<Playlist> =
+    runCatching { parser.playlist.parsePlaylistResults(api.library.getDetails(ids, "playlist", ids.size)) }
+        .getOrElse { emptyList() }
+
+internal suspend fun fetchLibraryIds(api: JioSaavnApi, parser: JioSaavnParser, type: String): List<String> {
+    val library = runCatching { api.library.getAll() }.getOrNull() ?: return emptyList()
+    return when (type) {
+        "song" -> parser.library.parseSongIds(library)
+        "album" -> parser.library.parseAlbumIds(library)
+        "artist" -> parser.library.parseArtistIds(library)
+        "playlist" -> parser.library.parsePlaylistIds(library)
+        else -> emptyList()
+    }.asReversed()
 }

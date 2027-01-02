@@ -57,7 +57,7 @@ private fun buildShelf(section: HomeSection, language: String): FeedItem {
         id = section.id,
         title = section.title,
         subtitle = section.subtitle,
-        items = section.items,
+        items = section.items.map { FeedItem.Media(it) },
         more = more,
     )
 }

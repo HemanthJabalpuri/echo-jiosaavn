@@ -61,6 +61,21 @@ open class BaseParser {
 
     // ---- Shared artist parsing ------------------------------------------
 
+    /**
+     * Formats a JioSaavn artist role for display:
+     *  - blank or "primary_artists" → null (no subtitle)
+     *  - otherwise: underscores → spaces, each word capitalized
+     *    ("music_composer" → "Music Composer", "singer" → "Singer")
+     */
+    protected fun formatRole(role: String?): String? {
+        val r = role?.trim().orEmpty()
+        if (r.isBlank() || r.equals("primary_artists", ignoreCase = true)) return null
+        return r.replace('_', ' ')
+            .split(' ')
+            .filter { it.isNotBlank() }
+            .joinToString(" ") { part -> part.replaceFirstChar { it.uppercase() } }
+    }
+
     protected fun parseArtistFromJson(obj: JsonObject): Artist? {
         val numericId = obj.str("id") ?: obj.str("artistId") ?: ""
         val permaUrl = obj.str("perma_url")
@@ -71,9 +86,9 @@ open class BaseParser {
             name = decodeHtml(obj.str("name") ?: obj.str("title") ?: ""),
             cover = convertImageUrl(obj.str("image") ?: obj.str("image_url"))
                 .takeIf { it.isNotBlank() }?.toImageSource(),
-            subtitle = obj.str("subtitle") ?: obj.str("role"),
+            subtitle = formatRole(obj.str("subtitle") ?: obj.str("role")),
             extras = mapOf(Extras.PERMA_URL to permaUrl),
-            actions = setOf(ItemAction.Share, ItemAction.Save, ItemAction.Follow)
+            actions = setOf(ItemAction.Share, ItemAction.Save, ItemAction.Follow),
         )
     }
 
@@ -81,8 +96,9 @@ open class BaseParser {
      * Parses artist entries, deduplicating by id and combining multiple roles
      * (e.g. "singer", "music") into a comma-separated subtitle.
      *
-     * A single occurrence keeps its original subtitle/role; multiple occurrences
-     * with different roles become `"role1, role2, ..."`.
+     * Roles are formatted via [formatRole] (so "primary_artists" is dropped and
+     * "music" becomes "Music"). A single occurrence keeps its formatted role; multiple
+     * occurrences become `"Role1, Role2, ..."`.
      */
     protected fun parseArtistEntries(entries: List<JsonObject>): List<Artist> {
         return entries
@@ -90,9 +106,10 @@ open class BaseParser {
             .mapNotNull { (_, occurrences) ->
                 val first = parseArtistFromJson(occurrences.first()) ?: return@mapNotNull null
                 val roles = occurrences
-                    .mapNotNull { it.str("role") }
+                    .mapNotNull { formatRole(it.str("role")) }
                     .distinct()
-                if (roles.size > 1) first.copy(subtitle = roles.joinToString(", ")) else first
+                val merged = roles.joinToString(", ")
+                first.copy(subtitle = merged.ifBlank { first.subtitle })
             }
     }
 

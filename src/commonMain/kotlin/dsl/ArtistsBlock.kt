@@ -25,11 +25,11 @@ fun EchoScope.jioSaavnArtists(
 
                 val topSongs = parser.artist.parseArtistTopSongs(response)
                 if (topSongs.isNotEmpty()) {
-                    shelves += FeedItem.TrackList(
+                    shelves += FeedItem.Section(
                         id = "artist_songs",
                         title = "Top Songs",
                         subtitle = "${topSongs.size} songs",
-                        tracks = topSongs,
+                        items = topSongs.map { FeedItem.Media(it) },
                         more = FeedRef(
                             id = "artist_songs:${artist.id}",
                             title = "Top Songs",
@@ -44,7 +44,7 @@ fun EchoScope.jioSaavnArtists(
                         id = "artist_albums",
                         title = "Top Albums",
                         subtitle = "${topAlbums.size} albums",
-                        items = topAlbums,
+                        items = topAlbums.map { FeedItem.Media(it) },
                         more = FeedRef(
                             id = "artist_albums:${artist.id}",
                             title = "Top Albums",
@@ -59,7 +59,7 @@ fun EchoScope.jioSaavnArtists(
                         id = "artist_singles",
                         title = "Singles",
                         subtitle = "${singles.size} singles",
-                        items = singles,
+                        items = singles.map { FeedItem.Media(it) },
                     )
                 }
 
@@ -69,7 +69,7 @@ fun EchoScope.jioSaavnArtists(
                         id = "artist_dedicated_playlists",
                         title = "Dedicated Playlists",
                         subtitle = "${dedicated.size} playlists",
-                        items = dedicated,
+                        items = dedicated.map { FeedItem.Media(it) },
                     )
                 }
 
@@ -79,7 +79,7 @@ fun EchoScope.jioSaavnArtists(
                         id = "artist_featured_playlists",
                         title = "Featured In",
                         subtitle = "${featured.size} playlists",
-                        items = featured,
+                        items = featured.map { FeedItem.Media(it) },
                     )
                 }
 
@@ -89,7 +89,7 @@ fun EchoScope.jioSaavnArtists(
                         id = "similar_artists",
                         title = "Similar Artists",
                         subtitle = "${similar.size} artists",
-                        items = similar,
+                        items = similar.map { FeedItem.Media(it) },
                     )
                 }
 

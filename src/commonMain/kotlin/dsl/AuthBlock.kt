@@ -17,8 +17,6 @@ fun EchoScope.jioSaavnAuth(
     libraryState: LibraryState,
     session: SessionState,
 ) {
-    val logger = log
-
     auth {
         onAccountChanged { account, _ ->
             libraryState.clear()

@@ -6,13 +6,13 @@ import dev.brahmkshatriya.echo.models.TrackerScope
 import saavn.storage.LocalRecentStore
 
 fun EchoScope.jioSaavnTracker(recentStore: LocalRecentStore) {
-    val logger = log
     tracker {
         scope = TrackerScope.OwnExtension
+
         onPlayingChanged { details, isPlaying ->
-            if (isPlaying && details != null) {
+            if (isPlaying && details != null && details.isLoaded) {
                 runCatching { recentStore.record(details.track) }
-                    .onFailure { logger.warn("JioSaavn: recent record failed: ${it.message}") }
+                    .onFailure { log.warn("JioSaavn: recent record failed: ${it.message}") }
             }
         }
     }
